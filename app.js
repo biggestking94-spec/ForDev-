@@ -1,19 +1,11 @@
 (() => {
   const STORAGE_KEY = "fordev_studio_state_v2";
   const WEB3_STORAGE_KEY = "fordev_v2_web3_files_v1";
-  const BUILD_CFG_STORAGE_KEY = "fordev_v2_build_config_v1";
   const EDITOR_STORAGE_KEY = "fordev_studio_pro_editor_v1";
   const WEB3_SUPPORTED_TOOLS = new Set(["web-to-app", "web-pack"]);
+  const JSON_ONLY_TOOLS = new Set(["web-to-app", "web-pack"]);
+  const DOT_WEBSITE_URL = "https://dot-website-poi.vercel.app/";
 
-  const QUICK_ICON_COLORS = [
-    { name: "سماوي", hex: "#38bdf8" },
-    { name: "أخضر", hex: "#34d399" },
-    { name: "أحمر", hex: "#f87171" },
-    { name: "ذهبي", hex: "#fbbf24" },
-    { name: "بنفسجي", hex: "#a78bfa" }
-  ];
-
-  const toolsGrid = document.getElementById("toolsGrid");
   const activeToolBadge = document.getElementById("activeToolBadge");
   const activeToolHint = document.getElementById("activeToolHint");
 
@@ -62,48 +54,19 @@
     { name: "script.js", code: "" }
   ];
 
-  const defaultBuildConfig = () => ({
-    appName: "ForDev App",
-    packageId: "com.dotking.fordevapp",
-    version: "1.0.0",
-    themeColor: "#3b82f6"
-  });
-
   let web3Files = defaultWeb3Files();
   let web3ActiveIndex = 0;
-  let currentBgTab = "backgrounds";
-  let currentIconColor = "#38bdf8";
   let isToolPageOpen = false;
-  let buildConfig = defaultBuildConfig();
 
   const searchQueries = {
     templates: "",
-    designs: "",
-    backgrounds: ""
+    designs: ""
   };
 
+  // المحرر يبدأ بلا ملفات معروضة حتى ينشئ المستخدم ملفًا أو يدرج كودًا
   let proEditorView = null;
-  let proEditorFiles = {
-    "index.html": `<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <title>ForDev App</title>\n</head>\n<body>\n  <div class="box">\n    <h1>مرحبًا بك في ForDev Studio</h1>\n    <button id="runBtn" onclick="sayHi()">تشغيل</button>\n  </div>\n</body>\n</html>`,
-    "style.css": `.box {\n  padding: 24px;\n  border-radius: 16px;\n  background: linear-gradient(135deg, #0ea5e9, #2563eb);\n  color: #ffffff;\n}\n\nbutton {\n  padding: 10px 18px;\n  border: none;\n  border-radius: 10px;\n  cursor: pointer;\n}`,
-    "script.js": `function sayHi() {\n  const message = "أهلاً بك يا مطور في ForDev Studio";\n  console.log(message);\n  alert(message);\n}`,
-    "main.py": `def greet(user: str) -> str:\n    return f"مرحباً {user} في ForDev Studio"\n\nif __name__ == "__main__":\n    print(greet("DOT"))`
-  };
-  let proActiveFile = "index.html";
-
-  const getLibrary = () =>
-    window.ForDevAssetsLibrary || {
-      templates: [],
-      designs: [],
-      backgrounds: [],
-      illustrations: [],
-      buildColoredIconSvg: null,
-      search: (list, q) => {
-        const s = String(q || "").trim().toLowerCase();
-        if (!s) return list;
-        return list.filter((it) => `${it.title || ""} ${it.category || ""}`.toLowerCase().includes(s));
-      }
-    };
+  let proEditorFiles = {};
+  let proActiveFile = "";
 
   let state = {
     toolId: "syntax",
@@ -115,20 +78,10 @@
   const I18N = {
     ar: {
       subtitle: "Developer Conversion & Packaging Hub",
-      badge: "ForDev Studio v2.0",
+      badge: "ForDev Studio v1.0",
       heroTitle: "أدوات عملية لتحويل الأكواد وتجهيز التطبيقات للمطورين",
-      heroDesc: "منصة متكاملة للمطورين تجمع بين تحويل صيغ الأكواد ونقل واجهات الويب إلى أطر التطبيقات، مع التصاميم والقوالب والخلفيات، ومعاينة حية، وحفظ تلقائي.",
+      heroDesc: "منصة متكاملة للمطورين تجمع بين تحويل صيغ الأكواد ونقل واجهات الويب إلى أطر التطبيقات، مع القوالب والتصاميم الجاهزة، ومعاينة حية، وحفظ تلقائي.",
       toolsHeading: "اختر الأداة المطلوبة",
-      toolSyntaxTitle: "تحويل صيغ الأكواد",
-      toolSyntaxDesc: "تحويل المنطق والدوال بين Python و JavaScript و JSON وغيرها بضغطة زر.",
-      toolWebToAppTitle: "الويب إلى تطبيقات (Kivy / Tkinter / Flutter)",
-      toolWebToAppDesc: "تحويل هياكل وعناصر الويب إلى مكونات واجهة في Kivy و Tkinter و Flutter و React Native.",
-      toolPyPackTitle: "تغليف كود بايثون لتطبيق هاتف (APK / App)",
-      toolPyPackDesc: "توليد ملف الإعداد وأوامر التغليف لتحويل سكربتات Python / Kivy إلى تطبيق هاتف.",
-      toolWebPackTitle: "تغليف كود الموقع (Web / App Wrapper)",
-      toolWebPackDesc: "تجهيز مشروع الويب للتغليف كـ PWA أو WebView مع ملف manifest وهيكلة جاهزة.",
-      toolFormatTitle: "تنسيق وتجميل الأكواد (Formatter)",
-      toolFormatDesc: "إعادة تنسيق وترتيب أكواد JSON و HTML و JavaScript بوضوح وسرعة.",
       loadSample: "مثال جاهز",
       resetTool: "إعادة ضبط",
       previewBtn: "معاينة",
@@ -137,7 +90,6 @@
       convertBtn: "تنفيذ",
       previewTitle: "المعاينة المباشرة (Live Preview)",
       notesTitle: "ملاحظات وإرشادات تقنية",
-      developedBy: "طور بواسطة",
       copied: "تم نسخ الكود إلى الحافظة",
       pasted: "تم لصق الكود",
       cleared: "تم مسح المحرر",
@@ -147,34 +99,15 @@
       navTemplates: "القوالب",
       navDesigns: "التصاميم الجاهزة",
       navEditor: "المحرر",
-      navBackgrounds: "الخلفيات",
       backToTools: "← رجوع إلى الأدوات",
-      buildTitle: "أداة البناء الحقيقية (Real Build)",
-      buildAppNameLabel: "اسم التطبيق",
-      buildPkgLabel: "معرّف الحزمة (Package ID)",
-      buildVersionLabel: "الإصدار",
-      buildColorLabel: "اللون الأساسي",
-      buildPwaBtn: "بناء وتنزيل حزمة PWA كاملة",
-      buildKotlinBtn: "توليد وتنزيل MainActivity.kt",
-      buildSpecBtn: "توليد وتنزيل buildozer.spec + build.sh",
-      buildWorkflowBtn: "توليد GitHub Action (APK)"
+      jsonOnlyBtn: "إنشاء وتنزيل ملف JSON"
     },
     en: {
       subtitle: "Developer Conversion & Packaging Hub",
-      badge: "ForDev Studio v2.0",
+      badge: "ForDev Studio v1.0",
       heroTitle: "Practical Tools for Code Conversion & App Packaging",
-      heroDesc: "A unified developer hub for converting code syntax, migrating web UI to Kivy, Tkinter, and Flutter, and packaging Python and Web apps for mobile.",
+      heroDesc: "A unified developer hub for converting code syntax, migrating web UI to Kivy, Tkinter, and Flutter, and packaging templates and ready designs.",
       toolsHeading: "Select a Tool",
-      toolSyntaxTitle: "Code Syntax Converter",
-      toolSyntaxDesc: "Convert functions and logic between Python, JavaScript, and JSON.",
-      toolWebToAppTitle: "Web to Mobile/Desktop UI",
-      toolWebToAppDesc: "Convert HTML layouts into Kivy, Tkinter, Flutter, or React Native widgets.",
-      toolPyPackTitle: "Python to Mobile App (APK / App)",
-      toolPyPackDesc: "Generate buildozer.spec and build commands to package Python apps.",
-      toolWebPackTitle: "Website Wrapper & PWA Packager",
-      toolWebPackDesc: "Prepare your website as an installable PWA or Android WebView wrapper.",
-      toolFormatTitle: "Code Formatter & Beautifier",
-      toolFormatDesc: "Format and indent JSON, HTML, and JavaScript cleanly.",
       loadSample: "Load Sample",
       resetTool: "Reset",
       previewBtn: "Preview",
@@ -183,7 +116,6 @@
       convertBtn: "Run",
       previewTitle: "Live Preview",
       notesTitle: "Technical Notes & Guidelines",
-      developedBy: "Developed by",
       copied: "Code copied to clipboard",
       pasted: "Code pasted",
       cleared: "Editor cleared",
@@ -193,17 +125,8 @@
       navTemplates: "Templates",
       navDesigns: "Ready Designs",
       navEditor: "Editor",
-      navBackgrounds: "Backgrounds",
       backToTools: "← Back to Tools",
-      buildTitle: "Real Build Engine",
-      buildAppNameLabel: "App Name",
-      buildPkgLabel: "Package ID",
-      buildVersionLabel: "Version",
-      buildColorLabel: "Theme Color",
-      buildPwaBtn: "Build & Download PWA Bundle",
-      buildKotlinBtn: "Generate & Download MainActivity.kt",
-      buildSpecBtn: "Generate buildozer.spec + build.sh",
-      buildWorkflowBtn: "Generate GitHub Action (APK)"
+      jsonOnlyBtn: "Generate & Download JSON File"
     }
   };
 
@@ -222,15 +145,43 @@
 
   window.showToast = showToast;
 
-  function ensureMiddleEditorIconAndOrder() {
+  function closeForDevEditor() {
+    const slot = document.getElementById("fordevEditorSlot");
+    if (slot) slot.classList.remove("editor-slot-open");
+    closeStandalonePreviewPage();
+  }
+
+  function openForDevEditor() {
+    initForDevProEditor();
+    const slot = document.getElementById("fordevEditorSlot");
+    if (slot) slot.classList.add("editor-slot-open");
+    window.setForDevNavActive?.("editor");
+  }
+
+  function buildDevelopedByHtml(lang = state.uiLang) {
+    if (lang === "en") {
+      return `Developed by <a href="${DOT_WEBSITE_URL}" target="_blank" rel="noopener noreferrer" class="dot-author-link">DOT</a>`;
+    }
+    return `طور بواسطة <a href="${DOT_WEBSITE_URL}" target="_blank" rel="noopener noreferrer" class="dot-author-link">DOT</a>`;
+  }
+
+  function refreshAllFooters() {
+    document.querySelectorAll(".section-end-footer, .site-footer").forEach((el) => {
+      el.innerHTML = buildDevelopedByHtml(state.uiLang);
+    });
+  }
+
+  function ensureBottomNavWithoutBackgrounds() {
     const existingItem = document.querySelector("[data-bnav]");
     const navBar =
       (existingItem && existingItem.parentElement) ||
       document.querySelector(".bottom-nav, nav.bottom-bar, .mobile-nav, footer nav");
     if (!navBar) return;
 
-    navBar.classList.add("fordev-5-nav");
-    navBar.querySelectorAll('[data-bnav="fonts"], [data-bnav="icons"]').forEach((oldBtn) => oldBtn.remove());
+    navBar.classList.add("fordev-4-nav");
+    navBar
+      .querySelectorAll('[data-bnav="fonts"], [data-bnav="icons"], [data-bnav="backgrounds"]')
+      .forEach((oldBtn) => oldBtn.remove());
 
     const dict = I18N[state.uiLang] || I18N.ar;
 
@@ -284,50 +235,19 @@
       `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`
     );
 
-    const backgroundsBtn = getOrCreateNavBtn(
-      "backgrounds",
-      dict.navBackgrounds,
-      `<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>`
-    );
-
-    [templatesBtn, designsBtn, editorBtn, toolsBtn, backgroundsBtn].forEach((btn) => {
+    [templatesBtn, designsBtn, editorBtn, toolsBtn].forEach((btn) => {
       navBar.appendChild(btn);
     });
 
-    const stage = document.getElementById("fordevHorizontalStage") || document.body;
-    if (stage && !document.getElementById("fordevEditorSlot")) {
+    if (!document.getElementById("fordevEditorSlot")) {
       const emptySlot = document.createElement("div");
       emptySlot.id = "fordevEditorSlot";
       emptySlot.className = "fordev-editor-empty-slot";
-      stage.appendChild(emptySlot);
+      document.body.appendChild(emptySlot);
     }
   }
 
-  function loadBuildConfig() {
-    try {
-      const raw = localStorage.getItem(BUILD_CFG_STORAGE_KEY);
-      if (raw) buildConfig = { ...defaultBuildConfig(), ...JSON.parse(raw) };
-    } catch {}
-  }
-
-  function saveBuildConfig() {
-    try {
-      localStorage.setItem(BUILD_CFG_STORAGE_KEY, JSON.stringify(buildConfig));
-    } catch {}
-  }
-
-  function validateBuildInputs(cfg) {
-    const errors = [];
-    if (!cfg.appName || cfg.appName.trim().length < 2) {
-      errors.push("أدخل اسمًا صحيحًا للتطبيق (حرفان على الأقل).");
-    }
-    if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(cfg.packageId || "").trim())) {
-      errors.push("صيغة Package ID يجب أن تكون مثل: com.dotking.app");
-    }
-    return errors;
-  }
-
-  function triggerFileDownload(filename, content, mime = "text/plain;charset=utf-8") {
+  function triggerFileDownload(filename, content, mime = "text/html;charset=utf-8") {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -339,375 +259,75 @@
     URL.revokeObjectURL(url);
   }
 
-  function buildManifestJson(cfg) {
+  function buildJsonOnlyPayload() {
+    const htmlCode = (web3Files?.[0]?.code ?? sourceCodeEl?.value ?? "").trim();
+    const cssCode = (web3Files?.[1]?.code ?? "").trim();
+    const jsCode = (web3Files?.[2]?.code ?? "").trim();
+
     return JSON.stringify(
       {
-        name: cfg.appName.trim(),
-        short_name: cfg.appName.trim().slice(0, 12),
-        version: (cfg.version || "1.0.0").trim(),
-        start_url: "./index.html",
-        display: "standalone",
-        background_color: "#0b1120",
-        theme_color: cfg.themeColor || "#3b82f6",
-        icons: []
+        studio: "ForDev Studio",
+        developer: "DOT",
+        tool: state.toolId,
+        files: {
+          "index.html": htmlCode,
+          "style.css": cssCode,
+          "script.js": jsCode
+        }
       },
       null,
       2
     );
   }
 
-  function buildServiceWorkerJs(cfg) {
-    const cacheName = `${cfg.packageId.replace(/[^a-z0-9_]/gi, "_")}_${(cfg.version || "1.0.0").replace(/[^a-z0-9_]/gi, "_")}`;
-    return `const CACHE_NAME = "${cacheName}";
-const ASSETS = ["./", "./index.html", "./style.css", "./script.js", "./manifest.json"];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((res) => res || fetch(event.request))
-  );
-});`;
-  }
-
-  function buildKotlinWebView(cfg, htmlContent = "") {
-    const pkg = cfg.packageId.trim();
-    const safeTitle = cfg.appName.trim().replace(/"/g, '\\"');
-    const hasInlineHtml = Boolean(htmlContent && htmlContent.trim());
-
-    return `package ${pkg}
-
-import android.annotation.SuppressLint
-import android.os.Bundle
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.appcompat.app.AppCompatActivity
-
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var webView: WebView
-
-    @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        title = "${safeTitle}"
-
-        webView = WebView(this)
-        setContentView(webView)
-
-        val settings: WebSettings = webView.settings
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        settings.allowFileAccess = true
-        settings.mediaPlaybackRequiresUserGesture = false
-
-        webView.webViewClient = WebViewClient()
-
-        ${
-          hasInlineHtml
-            ? `webView.loadUrl("file:///android_asset/index.html")`
-            : `webView.loadUrl("https://example.com")`
-        }
-    }
-
-    override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
-    }
-}`;
-  }
-
-  function buildBuildozerSpec(cfg) {
-    const safeTitle = cfg.appName.trim().replace(/[^a-zA-Z0-9 _-]/g, "") || "ForDevApp";
-    const pkgDomain = cfg.packageId.trim().split(".")[0] || "org";
-    const pkgName = cfg.packageId.trim().replace(/[^a-z0-9]/gi, "").toLowerCase() || "fordevapp";
-    const ver = (cfg.version || "1.0.0").trim();
-
-    return `[app]
-title = ${safeTitle}
-package.name = ${pkgName}
-package.domain = ${pkgDomain}
-source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,json,html,css,js
-version = ${ver}
-requirements = python3,kivy
-orientation = portrait
-fullscreen = 0
-android.permissions = INTERNET
-
-[buildozer]
-log_level = 2
-warn_on_root = 1`;
-  }
-
-  function buildBuildScriptSh() {
-    return `#!/usr/bin/env bash
-set -e
-echo "Checking build environment..."
-if command -v buildozer >/dev/null 2>&1; then
-  buildozer android debug
-else
-  echo "Buildozer not found. Install it or run via GitHub Actions workflow (.github/workflows/build-apk.yml)."
-fi`;
-  }
-
-  function buildGitHubWorkflowYml(cfg) {
-    const safeName = cfg.appName.trim().replace(/"/g, '\\"');
-    return `name: Build ForDev APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ "main" ]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install Buildozer dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install --upgrade pip wheel setuptools buildozer cython==0.29.36
-
-      - name: Build Android APK for ${safeName}
-        run: |
-          buildozer android debug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${cfg.packageId.replace(/[^a-z0-9_.-]/gi, "_")}-apk
-          path: bin/*.apk`;
-  }
-
-  function exportPwaBundleNow() {
-    const errors = validateBuildInputs(buildConfig);
-    if (errors.length) {
-      showToast(errors[0]);
-      renderNotes(errors);
-      return;
-    }
-
-    const html = (web3Files[0]?.code || sourceCodeEl.value || "").trim();
-    const css = (web3Files[1]?.code || "").trim();
-    const js = (web3Files[2]?.code || "").trim();
-
-    const manifest = buildManifestJson(buildConfig);
-    const sw = buildServiceWorkerJs(buildConfig);
-    const indexHtml = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="${buildConfig.themeColor}" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
-  <title>${buildConfig.appName.trim()}</title>
-</head>
-<body>
-${html || "<main><h1>ForDev App</h1></main>"}
-  <script src="./script.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
-    }
-  </script>
-</body>
-</html>`;
-
-    renderOutput(indexHtml);
+  function exportJsonOnlyFile() {
+    if (!JSON_ONLY_TOOLS.has(state.toolId)) return;
+    const jsonText = buildJsonOnlyPayload();
+    renderOutput(jsonText);
     renderNotes([
-      `تم تجهيز حزمة PWA حقيقية لتطبيق: ${buildConfig.appName.trim()} (${buildConfig.packageId.trim()})`,
-      "تم تنزيل ملفات: manifest.json و sw.js و index.html (بالإضافة إلى style.css و script.js إذا كان بهما كود)."
+      state.uiLang === "ar"
+        ? "تم إنشاء ملف JSON وتنزيله (fordev-build.json)."
+        : "JSON file generated and downloaded (fordev-build.json)."
     ]);
-
-    triggerFileDownload("manifest.json", manifest, "application/json;charset=utf-8");
-    setTimeout(() => triggerFileDownload("sw.js", sw, "application/javascript;charset=utf-8"), 140);
-    setTimeout(() => triggerFileDownload("index.html", indexHtml, "text/html;charset=utf-8"), 280);
-    if (css) setTimeout(() => triggerFileDownload("style.css", css, "text/css;charset=utf-8"), 420);
-    if (js) setTimeout(() => triggerFileDownload("script.js", js, "application/javascript;charset=utf-8"), 560);
-
-    showToast("تم بناء وتنزيل ملفات حزمة PWA بنجاح");
+    triggerFileDownload("fordev-build.json", jsonText, "application/json;charset=utf-8");
+    showToast(
+      state.uiLang === "ar" ? "تم إنشاء وتنزيل ملف JSON" : "JSON file downloaded"
+    );
   }
 
-  function exportKotlinWebViewNow() {
-    const errors = validateBuildInputs(buildConfig);
-    if (errors.length) {
-      showToast(errors[0]);
-      renderNotes(errors);
-      return;
-    }
-
-    const html = (web3Files[0]?.code || sourceCodeEl.value || "").trim();
-    const ktCode = buildKotlinWebView(buildConfig, html);
-    renderOutput(ktCode);
-    renderNotes([
-      `تم توليد MainActivity.kt للحزمة ${buildConfig.packageId.trim()}`,
-      "ضع MainActivity.kt في مجلد مشروع Android Studio/Kotlin، وإذا أدرجت HTML فضع index.html داخل مجلد assets."
-    ]);
-    triggerFileDownload("MainActivity.kt", ktCode, "text/plain;charset=utf-8");
-    showToast("تم تنزيل MainActivity.kt بنجاح");
+  function syncJsonOnlyVisibility(toolId) {
+    document.getElementById("fordevRealBuildPanel")?.remove();
+    const box = document.getElementById("fordevJsonOnlyBox");
+    if (!box) return;
+    const allowed = JSON_ONLY_TOOLS.has(toolId);
+    box.classList.toggle("hidden", !allowed);
+    box.style.display = allowed ? "flex" : "none";
   }
 
-  function exportPythonBuildFilesNow() {
-    const errors = validateBuildInputs(buildConfig);
-    if (errors.length) {
-      showToast(errors[0]);
-      renderNotes(errors);
-      return;
-    }
+  function ensureJsonOnlyBox(workspaceSec) {
+    document.getElementById("fordevRealBuildPanel")?.remove();
+    if (!workspaceSec || workspaceSec.querySelector("#fordevJsonOnlyBox")) return;
 
-    const spec = buildBuildozerSpec(buildConfig);
-    const sh = buildBuildScriptSh();
-    renderOutput(spec);
-    renderNotes([
-      "تم توليد buildozer.spec و build.sh لتغليف تطبيق بايثون/Kivy.",
-      "يمكنك تشغيل البناء محليًا في بيئة Linux/Termux أو عبر GitHub Action."
-    ]);
-    triggerFileDownload("buildozer.spec", spec, "text/plain;charset=utf-8");
-    setTimeout(() => triggerFileDownload("build.sh", sh, "text/x-sh;charset=utf-8"), 150);
-    showToast("تم تنزيل buildozer.spec و build.sh");
-  }
-
-  function exportGitHubWorkflowNow() {
-    const errors = validateBuildInputs(buildConfig);
-    if (errors.length) {
-      showToast(errors[0]);
-      renderNotes(errors);
-      return;
-    }
-
-    const yml = buildGitHubWorkflowYml(buildConfig);
-    renderOutput(yml);
-    renderNotes([
-      "تم توليد ملف build-apk.yml الخاص بـ GitHub Actions.",
-      "ارفع الملف إلى المسار .github/workflows/build-apk.yml في مستودعك لبناء ملف APK تلقائيًا."
-    ]);
-    triggerFileDownload("build-apk.yml", yml, "text/yaml;charset=utf-8");
-    showToast("تم تنزيل build-apk.yml بنجاح");
-  }
-
-  window.ForDevRealBuilder = {
-    getConfig: () => ({ ...buildConfig }),
-    setConfig: (patch) => {
-      buildConfig = { ...buildConfig, ...(patch || {}) };
-      saveBuildConfig();
-    },
-    validate: validateBuildInputs,
-    exportPwaBundle: exportPwaBundleNow,
-    exportKotlinWebView: exportKotlinWebViewNow,
-    exportPythonBuild: exportPythonBuildFilesNow,
-    exportGitHubWorkflow: exportGitHubWorkflowNow
-  };
-
-  function ensureRealBuildPanel(workspaceSec) {
-    if (!workspaceSec || workspaceSec.querySelector("#fordevRealBuildPanel")) return;
-
-    const panel = document.createElement("div");
-    panel.id = "fordevRealBuildPanel";
-    panel.className = "fordev-real-build-panel";
-    panel.innerHTML = `
-      <div class="real-build-header">
-        <h3 id="rbTitle">${I18N[state.uiLang].buildTitle}</h3>
-      </div>
-      <div class="real-build-form">
-        <div class="rb-field">
-          <label id="rbAppNameLbl" for="rbAppName">${I18N[state.uiLang].buildAppNameLabel}</label>
-          <input id="rbAppName" type="text" value="${buildConfig.appName}" />
-        </div>
-        <div class="rb-field">
-          <label id="rbPkgLbl" for="rbPkgId">${I18N[state.uiLang].buildPkgLabel}</label>
-          <input id="rbPkgId" type="text" dir="ltr" value="${buildConfig.packageId}" />
-        </div>
-        <div class="rb-field">
-          <label id="rbVerLbl" for="rbVersion">${I18N[state.uiLang].buildVersionLabel}</label>
-          <input id="rbVersion" type="text" dir="ltr" value="${buildConfig.version}" />
-        </div>
-        <div class="rb-field">
-          <label id="rbColorLbl" for="rbThemeColor">${I18N[state.uiLang].buildColorLabel}</label>
-          <input id="rbThemeColor" type="color" value="${buildConfig.themeColor}" />
-        </div>
-      </div>
-      <div class="real-build-actions">
-        <button type="button" id="rbBuildPwaBtn" class="btn btn-primary">${I18N[state.uiLang].buildPwaBtn}</button>
-        <button type="button" id="rbBuildKotlinBtn" class="btn btn-secondary">${I18N[state.uiLang].buildKotlinBtn}</button>
-        <button type="button" id="rbBuildSpecBtn" class="btn btn-secondary">${I18N[state.uiLang].buildSpecBtn}</button>
-        <button type="button" id="rbBuildGhBtn" class="btn btn-secondary">${I18N[state.uiLang].buildWorkflowBtn}</button>
-      </div>
-    `;
+    const dict = I18N[state.uiLang] || I18N.ar;
+    const box = document.createElement("div");
+    box.id = "fordevJsonOnlyBox";
+    box.className = "fordev-json-only-box";
+    box.style.marginTop = "12px";
+    box.style.justifyContent = "center";
+    box.innerHTML = `<button type="button" id="fdJsonOnlyBtn" class="btn btn-primary">${dict.jsonOnlyBtn}</button>`;
 
     const notesSec = workspaceSec.querySelector(".notes-section");
-    if (notesSec) workspaceSec.insertBefore(panel, notesSec);
-    else workspaceSec.appendChild(panel);
+    if (notesSec) workspaceSec.insertBefore(box, notesSec);
+    else workspaceSec.appendChild(box);
 
-    const nameEl = panel.querySelector("#rbAppName");
-    const pkgEl = panel.querySelector("#rbPkgId");
-    const verEl = panel.querySelector("#rbVersion");
-    const colEl = panel.querySelector("#rbThemeColor");
-
-    const syncInputsToConfig = () => {
-      buildConfig.appName = nameEl.value;
-      buildConfig.packageId = pkgEl.value;
-      buildConfig.version = verEl.value;
-      buildConfig.themeColor = colEl.value;
-      saveBuildConfig();
-    };
-
-    nameEl?.addEventListener("input", syncInputsToConfig);
-    pkgEl?.addEventListener("input", syncInputsToConfig);
-    verEl?.addEventListener("input", syncInputsToConfig);
-    colEl?.addEventListener("input", syncInputsToConfig);
-
-    panel.querySelector("#rbBuildPwaBtn")?.addEventListener("click", () => {
-      syncInputsToConfig();
-      exportPwaBundleNow();
-    });
-    panel.querySelector("#rbBuildKotlinBtn")?.addEventListener("click", () => {
-      syncInputsToConfig();
-      exportKotlinWebViewNow();
-    });
-    panel.querySelector("#rbBuildSpecBtn")?.addEventListener("click", () => {
-      syncInputsToConfig();
-      exportPythonBuildFilesNow();
-    });
-    panel.querySelector("#rbBuildGhBtn")?.addEventListener("click", () => {
-      syncInputsToConfig();
-      exportGitHubWorkflowNow();
-    });
+    box.querySelector("#fdJsonOnlyBtn")?.addEventListener("click", exportJsonOnlyFile);
+    syncJsonOnlyVisibility(state.toolId);
   }
 
-  function applyRealBuildLanguage(lang) {
+  function applyJsonOnlyLanguage(lang) {
     const dict = I18N[lang] || I18N.ar;
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    };
-    setText("rbTitle", dict.buildTitle);
-    setText("rbAppNameLbl", dict.buildAppNameLabel);
-    setText("rbPkgLbl", dict.buildPkgLabel);
-    setText("rbVerLbl", dict.buildVersionLabel);
-    setText("rbColorLbl", dict.buildColorLabel);
-    setText("rbBuildPwaBtn", dict.buildPwaBtn);
-    setText("rbBuildKotlinBtn", dict.buildKotlinBtn);
-    setText("rbBuildSpecBtn", dict.buildSpecBtn);
-    setText("rbBuildGhBtn", dict.buildWorkflowBtn);
+    const btn = document.getElementById("fdJsonOnlyBtn");
+    if (btn) btn.textContent = dict.jsonOnlyBtn;
   }
 
   function syncHybridToolView() {
@@ -721,6 +341,7 @@ ${html || "<main><h1>ForDev App</h1></main>"}
 
   function openToolSeparatePage(toolId, autoRun = true) {
     if (!toolId) return;
+    closeForDevEditor();
     selectTool(toolId, autoRun);
     isToolPageOpen = true;
     syncHybridToolView();
@@ -867,6 +488,7 @@ ${html || "<main><h1>ForDev App</h1></main>"}
   function selectTool(toolId, autoRun = true) {
     state.toolId = toolId;
     syncWeb3Visibility(toolId);
+    syncJsonOnlyVisibility(toolId);
 
     const cfg = TOOLS_CONFIG[toolId] || TOOLS_CONFIG.syntax;
 
@@ -926,32 +548,10 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       sunIcon?.classList.add("hidden");
       moonIcon?.classList.remove("hidden");
     }
-    if (proEditorView) {
+    if (proEditorView && proActiveFile && proActiveFile in proEditorFiles) {
       mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
     }
     saveState();
-  }
-
-  function applyDesignAssetsLanguage(lang) {
-    const dict = I18N[lang] || I18N.ar;
-    const backBtn = document.getElementById("backToToolsBtn");
-    if (backBtn) backBtn.textContent = dict.backToTools;
-
-    const navLabelMap = {
-      templates: dict.navTemplates,
-      designs: dict.navDesigns,
-      editor: dict.navEditor,
-      tools: dict.navTools,
-      backgrounds: dict.navBackgrounds
-    };
-
-    document.querySelectorAll("[data-bnav]").forEach((item) => {
-      const key = item.dataset.bnav;
-      const labelEl = item.querySelector(".bnav-label");
-      if (labelEl && navLabelMap[key]) labelEl.textContent = navLabelMap[key];
-    });
-
-    applyRealBuildLanguage(lang);
   }
 
   function applyUiLanguage(lang) {
@@ -971,10 +571,27 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       activeToolHint.textContent = lang === "ar" ? cfg.hintAr : cfg.hintEn;
     }
 
+    const backBtn = document.getElementById("backToToolsBtn");
+    if (backBtn) backBtn.textContent = (I18N[lang] || I18N.ar).backToTools;
+
+    const navLabelMap = {
+      templates: (I18N[lang] || I18N.ar).navTemplates,
+      designs: (I18N[lang] || I18N.ar).navDesigns,
+      editor: (I18N[lang] || I18N.ar).navEditor,
+      tools: (I18N[lang] || I18N.ar).navTools
+    };
+
+    document.querySelectorAll("[data-bnav]").forEach((item) => {
+      const key = item.dataset.bnav;
+      const labelEl = item.querySelector(".bnav-label");
+      if (labelEl && navLabelMap[key]) labelEl.textContent = navLabelMap[key];
+    });
+
+    applyJsonOnlyLanguage(lang);
+    refreshAllFooters();
     updateStats(sourceCodeEl.value, sourceStatsEl);
     updateStats(targetCodeEl.value, targetStatsEl);
-    ensureMiddleEditorIconAndOrder();
-    applyDesignAssetsLanguage(lang);
+    ensureBottomNavWithoutBackgrounds();
     saveState();
   }
 
@@ -1198,31 +815,139 @@ ${html || "<main><h1>ForDev App</h1></main>"}
     renderWeb3Slot(0);
   }
 
-  function insertAssetIntoWeb3(targetIndex, snippet, label) {
+  // إدراج الكود في المحرر واستبدال الكود السابق بالكامل
+  function insertAssetIntoEditor(snippet, label = "العنصر", fileName = "index.html") {
     if (!snippet) return;
-    if (!WEB3_SUPPORTED_TOOLS.has(state.toolId)) {
-      selectTool("web-pack", false);
-    }
-    syncWeb3Visibility(state.toolId);
+    initForDevProEditor();
+    loadProEditorFiles();
 
-    const currentCode = web3Files[targetIndex]?.code || "";
-    const separator = currentCode.trim() ? "\n\n" : "";
-    web3Files[targetIndex].code = `${currentCode}${separator}${snippet}`;
-    saveWeb3Files();
+    const targetFile = fileName || "index.html";
+    proEditorFiles[targetFile] = snippet;
+    proActiveFile = targetFile;
+    saveProEditorFiles();
 
-    renderWeb3Slot(targetIndex);
-    isToolPageOpen = true;
-    syncHybridToolView();
-    if (typeof window.goToForDevSection === "function") {
-      window.goToForDevSection("tools");
-    }
-    showToast(`تم إدراج ${label} في ${web3Files[targetIndex].name}`);
+    renderProEditorTabs();
+    mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
+    openForDevEditor();
+    showToast(`تم إدراج ${label} في المحرر (${proActiveFile})`);
   }
 
-  function attachAssetActions(container = document) {
-    container.querySelectorAll(".asset-copy-btn").forEach((btn) => {
-      if (btn.dataset.boundCopy === "1") return;
-      btn.dataset.boundCopy = "1";
+  function updateSectionCountBadge(sectionKey, count) {
+    const badge = document.querySelector(`[data-search-count="${sectionKey}"]`);
+    if (badge) badge.textContent = `${count} عنصر`;
+  }
+
+  function buildSafeTemplatePreview(tpl = {}) {
+    if (tpl.previewHtml && !String(tpl.previewHtml).includes("undefined")) {
+      return tpl.previewHtml;
+    }
+    const name = String(tpl.brandName || tpl.title || "قالب جاهز").trim();
+    const p = tpl.primaryColor || "#38bdf8";
+    const s = tpl.secondaryColor || "#818cf8";
+    const sections = Array.isArray(tpl.sections) ? tpl.sections : [];
+    const chips = sections
+      .slice(0, 3)
+      .map(
+        (sec) =>
+          `<div style="padding:5px 8px;border-radius:7px;background:rgba(15,23,42,0.85);border-right:3px solid ${p};color:#e2e8f0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${String(sec || "")}</div>`
+      )
+      .join("");
+
+    return `
+      <div style="background:#090d16;border:1px solid rgba(148,163,184,0.22);border-radius:11px;padding:8px;display:flex;flex-direction:column;gap:6px;">
+        <div style="padding:6px 10px;border-radius:8px;background:linear-gradient(135deg,${p},${s});color:#fff;font-size:11px;font-weight:800;display:flex;justify-content:space-between;align-items:center;">
+          <span>${name}</span>
+          <span style="font-size:9px;opacity:0.9;">${sections.length} عناصر</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${chips || `<div style="font-size:10px;color:#94a3b8;">جاهز للتخصيص</div>`}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTemplatesSection() {
+    const gridEl = document.querySelector('[data-page-key="templates"] .asset-grid');
+    if (!gridEl) return;
+
+    const tplLib = window.ForDevTemplatesLibrary;
+    const rawItems = tplLib ? tplLib.search(searchQueries.templates || "") : [];
+    const items = rawItems.map((tpl) => {
+      const safeTitle = String(tpl.title || tpl.brandName || "قالب جاهز").trim();
+      const safeBrand = String(tpl.brandName || "").trim();
+      const safeCategory = String(tpl.category || "قالب").trim();
+      const safePrimary = tpl.primaryColor || "#38bdf8";
+      const safeSecondary = tpl.secondaryColor || "#818cf8";
+      const safeSections = Array.isArray(tpl.sections) ? tpl.sections : [];
+      const safePreview = buildSafeTemplatePreview({
+        ...tpl,
+        title: safeTitle,
+        brandName: safeBrand || safeTitle,
+        primaryColor: safePrimary,
+        secondaryColor: safeSecondary,
+        sections: safeSections
+      });
+      const safeCode =
+        tpl.code && !String(tpl.code).includes("undefined")
+          ? tpl.code
+          : `<div class="template-box"><h3>${safeBrand || safeTitle}</h3></div>`;
+
+      return {
+        ...tpl,
+        title: safeTitle,
+        brandName: safeBrand,
+        category: safeCategory,
+        primaryColor: safePrimary,
+        secondaryColor: safeSecondary,
+        sections: safeSections,
+        previewHtml: safePreview,
+        code: safeCode
+      };
+    });
+
+    updateSectionCountBadge("templates", items.length);
+
+    gridEl.innerHTML = items.length
+      ? items
+          .map((tpl) => {
+            const secListHtml = tpl.sections
+              .map((secText) => `<li class="tpl-sec-item"><span>${String(secText || "")}</span></li>`)
+              .join("");
+
+            return `
+          <div class="asset-card tpl-customizer-card" data-tpl-card="${tpl.id}">
+            <div class="asset-preview">${tpl.previewHtml}</div>
+            <div class="asset-title">${tpl.title}</div>
+            <div class="asset-meta">${tpl.category}</div>
+
+            <div class="tpl-controls">
+              <input type="text" class="tpl-name-input" data-tpl-name="${tpl.id}" value="${tpl.brandName}" placeholder="اسم التطبيق أو الموقع" />
+              <div class="tpl-colors-row">
+                <label>أساسي <input type="color" data-tpl-pcolor="${tpl.id}" value="${tpl.primaryColor}" /></label>
+                <label>ثانوي <input type="color" data-tpl-scolor="${tpl.id}" value="${tpl.secondaryColor}" /></label>
+              </div>
+              <ul class="tpl-sec-list">${secListHtml}</ul>
+            </div>
+
+            <div class="asset-actions">
+              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(tpl.code)}" data-encoded="1">نسخ الكود</button>
+              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(tpl.code)}" data-label="${tpl.title}" data-encoded="1">إدراج</button>
+              <button type="button" class="asset-download-html-btn" data-download-html="${encodeURIComponent(tpl.code)}" data-filename="${tpl.id || "template"}.html" data-encoded="1">تنزيل HTML</button>
+            </div>
+          </div>
+        `;
+          })
+          .join("")
+      : `<p class="empty-search-msg">لا توجد قوالب مطابقة للبحث.</p>`;
+
+    gridEl.querySelectorAll('[data-encoded="1"]').forEach((btn) => {
+      if (btn.dataset.copy) btn.dataset.copy = decodeURIComponent(btn.dataset.copy);
+      if (btn.dataset.insert) btn.dataset.insert = decodeURIComponent(btn.dataset.insert);
+      if (btn.dataset.downloadHtml) btn.dataset.downloadHtml = decodeURIComponent(btn.dataset.downloadHtml);
+      btn.removeAttribute("data-encoded");
+    });
+
+    gridEl.querySelectorAll(".asset-copy-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const text = btn.dataset.copy || "";
         if (!text) return;
@@ -1235,153 +960,31 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       });
     });
 
-    container.querySelectorAll(".asset-insert-btn").forEach((btn) => {
-      if (btn.dataset.boundInsert === "1") return;
-      btn.dataset.boundInsert = "1";
+    gridEl.querySelectorAll(".asset-insert-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const text = btn.dataset.insert || "";
-        const targetIndex = Number(btn.dataset.targetSlot ?? 1);
-        const label = btn.dataset.label || "العنصر";
-        insertAssetIntoWeb3(targetIndex, text, label);
+        const label = btn.dataset.label || "القالب";
+        insertAssetIntoEditor(text, label, "index.html");
       });
     });
-  }
 
-  function updateSectionCountBadge(sectionKey, count) {
-    const badge = document.querySelector(`[data-search-count="${sectionKey}"]`);
-    if (badge) badge.textContent = `${count} عنصر`;
-  }
-
-  function renderQuickIconColorSwatches() {
-    return `
-      <div class="quick-icon-colors" role="group" aria-label="ألوان سريعة للأيقونات">
-        ${QUICK_ICON_COLORS.map(
-          (c) => `
-          <button
-            type="button"
-            class="quick-color-dot ${currentIconColor.toLowerCase() === c.hex.toLowerCase() ? "active" : ""}"
-            data-icon-color="${c.hex}"
-            title="${c.name}"
-            style="background:${c.hex};"
-          ></button>
-        `
-        ).join("")}
-      </div>
-    `;
-  }
-
-  function renderBackgroundsSection() {
-    const bgGridEl = document.querySelector('[data-page-key="backgrounds"] .asset-grid');
-    if (!bgGridEl) return;
-
-    const lib = getLibrary();
-    const query = searchQueries.backgrounds || "";
-
-    if (currentBgTab === "illustrations") {
-      const items = lib.search(lib.illustrations || [], query);
-      updateSectionCountBadge("backgrounds", items.length);
-
-      bgGridEl.innerHTML = items.length
-        ? items
-            .map((item) => {
-              const svgStr =
-                typeof lib.buildColoredIconSvg === "function" && item.shape
-                  ? lib.buildColoredIconSvg(item.shape, currentIconColor)
-                  : item.svg || "";
-              return `
-          <div class="asset-card">
-            <div class="asset-preview illustration-box">${svgStr}</div>
-            <div class="asset-title">${item.title}</div>
-            <div class="asset-meta">${item.category}</div>
-            <div class="icon-color-picker-row">
-              <label>لون الأيقونة:</label>
-              <input type="color" class="icon-custom-color-input" value="${currentIconColor}" aria-label="تغيير لون الأيقونة" />
-            </div>
-            ${renderQuickIconColorSwatches()}
-            <div class="asset-actions">
-              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(svgStr)}" data-encoded="1">نسخ SVG</button>
-              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(svgStr)}" data-target-slot="0" data-label="${item.title}" data-encoded="1">إدراج HTML</button>
-            </div>
-          </div>
-        `;
-            })
-            .join("")
-        : `<p class="empty-search-msg">لا توجد أيقونات توضيحية مطابقة للبحث.</p>`;
-    } else {
-      const items = lib.search(lib.backgrounds || [], query);
-      updateSectionCountBadge("backgrounds", items.length);
-
-      bgGridEl.innerHTML = items.length
-        ? items
-            .map(
-              (bg) => `
-          <div class="asset-card">
-            <div class="asset-preview photo-preview-box">
-              <img src="${bg.imgUrl}" alt="${bg.title}" loading="lazy" />
-            </div>
-            <div class="asset-title">${bg.title}</div>
-            ${bg.category ? `<div class="asset-meta">${bg.category}</div>` : ""}
-            <div class="asset-actions">
-              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(bg.css)}" data-encoded="1">نسخ CSS</button>
-              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(bg.css)}" data-target-slot="1" data-label="صورة الخلفية (${bg.title})" data-encoded="1">إدراج CSS</button>
-            </div>
-          </div>
-        `
-            )
-            .join("")
-        : `<p class="empty-search-msg">لا توجد خلفيات مطابقة للبحث.</p>`;
-    }
-
-    bgGridEl.querySelectorAll('[data-encoded="1"]').forEach((btn) => {
-      if (btn.dataset.copy) btn.dataset.copy = decodeURIComponent(btn.dataset.copy);
-      if (btn.dataset.insert) btn.dataset.insert = decodeURIComponent(btn.dataset.insert);
-      btn.removeAttribute("data-encoded");
+    gridEl.querySelectorAll(".asset-download-html-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const htmlContent = btn.dataset.downloadHtml || "";
+        const fname = btn.dataset.filename || "template.html";
+        if (!htmlContent) return;
+        triggerFileDownload(fname, htmlContent, "text/html;charset=utf-8");
+        showToast("تم تنزيل ملف HTML بنجاح");
+      });
     });
-
-    attachAssetActions(bgGridEl);
-  }
-
-  function renderTemplatesSection() {
-    const gridEl = document.querySelector('[data-page-key="templates"] .asset-grid');
-    if (!gridEl) return;
-
-    const lib = getLibrary();
-    const items = lib.search(lib.templates || [], searchQueries.templates || "");
-    updateSectionCountBadge("templates", items.length);
-
-    gridEl.innerHTML = items.length
-      ? items
-          .map(
-            (tpl) => `
-          <div class="asset-card">
-            <div class="asset-preview">${tpl.previewHtml}</div>
-            <div class="asset-title">${tpl.title}</div>
-            <div class="asset-meta">${tpl.category}</div>
-            <div class="asset-actions">
-              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(tpl.code)}" data-encoded="1">نسخ الكود</button>
-              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(tpl.code)}" data-target-slot="${tpl.targetSlot}" data-label="${tpl.label}" data-encoded="1">إدراج</button>
-            </div>
-          </div>
-        `
-          )
-          .join("")
-      : `<p class="empty-search-msg">لا توجد قوالب مطابقة للبحث.</p>`;
-
-    gridEl.querySelectorAll('[data-encoded="1"]').forEach((btn) => {
-      if (btn.dataset.copy) btn.dataset.copy = decodeURIComponent(btn.dataset.copy);
-      if (btn.dataset.insert) btn.dataset.insert = decodeURIComponent(btn.dataset.insert);
-      btn.removeAttribute("data-encoded");
-    });
-
-    attachAssetActions(gridEl);
   }
 
   function renderDesignsSection() {
     const gridEl = document.querySelector('[data-page-key="designs"] .asset-grid');
     if (!gridEl) return;
 
-    const lib = getLibrary();
-    const items = lib.search(lib.designs || [], searchQueries.designs || "");
+    const dsnLib = window.ForDevDesignsLibrary;
+    const items = dsnLib ? dsnLib.search(searchQueries.designs || "") : [];
     updateSectionCountBadge("designs", items.length);
 
     gridEl.innerHTML = items.length
@@ -1389,12 +992,12 @@ ${html || "<main><h1>ForDev App</h1></main>"}
           .map(
             (dsn) => `
           <div class="asset-card">
-            <div class="asset-preview">${dsn.previewHtml}</div>
-            <div class="asset-title">${dsn.title}</div>
-            <div class="asset-meta">${dsn.category}</div>
+            <div class="asset-preview">${dsn.previewHtml || ""}</div>
+            <div class="asset-title">${dsn.title || "تصميم جاهز"}</div>
+            <div class="asset-meta">${dsn.category || ""}</div>
             <div class="asset-actions">
-              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(dsn.code)}" data-encoded="1">نسخ الكود</button>
-              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(dsn.code)}" data-target-slot="${dsn.targetSlot}" data-label="${dsn.label}" data-encoded="1">إدراج</button>
+              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(dsn.code || "")}" data-encoded="1">نسخ الكود</button>
+              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(dsn.code || "")}" data-label="${dsn.label || dsn.title || "التصميم"}" data-encoded="1">إدراج</button>
             </div>
           </div>
         `
@@ -1408,39 +1011,129 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       btn.removeAttribute("data-encoded");
     });
 
-    attachAssetActions(gridEl);
+    gridEl.querySelectorAll(".asset-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.copy || "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(I18N[state.uiLang]?.copied || "تم النسخ");
+        } catch {
+          showToast("تعذر النسخ تلقائيًا");
+        }
+      });
+    });
+
+    gridEl.querySelectorAll(".asset-insert-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.dataset.insert || "";
+        const label = btn.dataset.label || "التصميم";
+        insertAssetIntoEditor(text, label, "index.html");
+      });
+    });
   }
 
-  function renderDesignLibraries() {
+  function renderLibraries() {
     renderTemplatesSection();
     renderDesignsSection();
-    renderBackgroundsSection();
-    applyDesignAssetsLanguage(state.uiLang);
+    refreshAllFooters();
   }
 
   function escapeCodeHtml(str) {
-    return str
+    return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function colorizeCodeText(code, filename = "") {
-    let html = escapeCodeHtml(code || "");
-    const ext = filename.split(".").pop().toLowerCase();
+    const src = String(code || "");
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    const isHtml = ext === "html" || ext === "htm" || ext === "xml";
+    const keywords = new Set([
+      "const", "let", "var", "function", "return", "if", "else",
+      "for", "while", "import", "from", "def", "class", "async",
+      "await", "try", "catch", "new", "export", "default"
+    ]);
 
-    html = html.replace(/(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)/g, '<span class="tok-comment">$1</span>');
-    html = html.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/g, '<span class="tok-str">$1</span>');
+    let out = "";
+    let i = 0;
+    const len = src.length;
 
-    if (ext === "html" || ext === "htm") {
-      html = html.replace(/(&lt;\/?[a-zA-Z0-9:-]+)/g, '<span class="tok-tag">$1</span>');
+    while (i < len) {
+      if ((src[i] === "/" && src[i + 1] === "/") || src[i] === "#") {
+        let end = src.indexOf("\n", i);
+        if (end === -1) end = len;
+        out += `<span class="tok-comment">${escapeCodeHtml(src.slice(i, end))}</span>`;
+        i = end;
+        continue;
+      }
+
+      if (src[i] === "/" && src[i + 1] === "*") {
+        let end = src.indexOf("*/", i + 2);
+        end = end === -1 ? len : end + 2;
+        out += `<span class="tok-comment">${escapeCodeHtml(src.slice(i, end))}</span>`;
+        i = end;
+        continue;
+      }
+
+      if (src[i] === '"' || src[i] === "'" || src[i] === "`") {
+        const quote = src[i];
+        let j = i + 1;
+        while (j < len) {
+          if (src[j] === "\\") {
+            j += 2;
+            continue;
+          }
+          if (src[j] === quote) {
+            j += 1;
+            break;
+          }
+          j++;
+        }
+        out += `<span class="tok-str">${escapeCodeHtml(src.slice(i, j))}</span>`;
+        i = j;
+        continue;
+      }
+
+      if (isHtml && src[i] === "<") {
+        let j = i + 1;
+        if (src[j] === "/") j++;
+        while (j < len && /[a-zA-Z0-9:-]/.test(src[j])) j++;
+        if (j > i + 1) {
+          out += `<span class="tok-tag">${escapeCodeHtml(src.slice(i, j))}</span>`;
+          i = j;
+          continue;
+        }
+      }
+
+      if (/[a-zA-Z_$]/.test(src[i])) {
+        let j = i + 1;
+        while (j < len && /[a-zA-Z0-9_$-]/.test(src[j])) j++;
+        const word = src.slice(i, j);
+        if (keywords.has(word)) {
+          out += `<span class="tok-kw">${escapeCodeHtml(word)}</span>`;
+        } else {
+          out += escapeCodeHtml(word);
+        }
+        i = j;
+        continue;
+      }
+
+      if (/[0-9]/.test(src[i])) {
+        let j = i + 1;
+        while (j < len && /[0-9.]/.test(src[j])) j++;
+        out += `<span class="tok-num">${escapeCodeHtml(src.slice(i, j))}</span>`;
+        i = j;
+        continue;
+      }
+
+      out += escapeCodeHtml(src[i]);
+      i++;
     }
 
-    const kwRegex = /\b(const|let|var|function|return|if|else|for|while|import|from|def|class|async|await|try|catch|new|export|default)\b/g;
-    html = html.replace(kwRegex, '<span class="tok-kw">$1</span>');
-    html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
-
-    return html + "\n";
+    return out + "\n";
   }
 
   function syncColoredEditorOverlay(code, filename) {
@@ -1456,15 +1149,24 @@ ${html || "<main><h1>ForDev App</h1></main>"}
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object" && Object.keys(parsed).length) {
           proEditorFiles = parsed;
-          proActiveFile = Object.keys(proEditorFiles)[0];
+          if (!proActiveFile || !(proActiveFile in proEditorFiles)) {
+            proActiveFile = Object.keys(proEditorFiles)[0];
+          }
+          return;
         }
       }
     } catch {}
+    proEditorFiles = {};
+    proActiveFile = "";
   }
 
   function saveProEditorFiles() {
     try {
-      localStorage.setItem(EDITOR_STORAGE_KEY, JSON.stringify(proEditorFiles));
+      if (Object.keys(proEditorFiles).length) {
+        localStorage.setItem(EDITOR_STORAGE_KEY, JSON.stringify(proEditorFiles));
+      } else {
+        localStorage.removeItem(EDITOR_STORAGE_KEY);
+      }
     } catch {}
   }
 
@@ -1481,8 +1183,6 @@ ${html || "<main><h1>ForDev App</h1></main>"}
 
   function mountCodeEditorInstance(hostEl, filename) {
     if (!hostEl) return;
-    const code = proEditorFiles[filename] ?? "";
-    const engine = window.ForDevCodeEngine;
 
     if (proEditorView) {
       proEditorView.destroy();
@@ -1491,12 +1191,20 @@ ${html || "<main><h1>ForDev App</h1></main>"}
 
     hostEl.innerHTML = "";
 
+    if (!filename || !(filename in proEditorFiles)) {
+      hostEl.innerHTML = `<div class="fd-empty-editor-state">لا يوجد ملف معروض حاليًا. اضغط «+ ملف» لإنشاء ملف جديد أو «إدراج» من القوالب والتصاميم.</div>`;
+      return;
+    }
+
+    const code = proEditorFiles[filename] ?? "";
+    const engine = window.ForDevCodeEngine;
+
     if (engine) {
       const extensions = [
         engine.basicSetup,
         ...getLangExtensionForFile(filename),
         engine.EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
+          if (update.docChanged && proActiveFile) {
             proEditorFiles[proActiveFile] = update.state.doc.toString();
             saveProEditorFiles();
           }
@@ -1521,6 +1229,7 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       pre.innerHTML = colorizeCodeText(code, filename);
 
       ta.addEventListener("input", () => {
+        if (!proActiveFile) return;
         proEditorFiles[proActiveFile] = ta.value;
         saveProEditorFiles();
         syncColoredEditorOverlay(ta.value, proActiveFile);
@@ -1540,7 +1249,12 @@ ${html || "<main><h1>ForDev App</h1></main>"}
   function renderProEditorTabs() {
     const tabsHost = document.getElementById("fdProEditorTabs");
     if (!tabsHost) return;
-    tabsHost.innerHTML = Object.keys(proEditorFiles)
+    const keys = Object.keys(proEditorFiles);
+    if (!keys.length) {
+      tabsHost.innerHTML = "";
+      return;
+    }
+    tabsHost.innerHTML = keys
       .map(
         (fname) => `
         <button type="button" class="fd-ed-tab ${fname === proActiveFile ? "active" : ""}" data-ed-file="${fname}">
@@ -1551,9 +1265,53 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       .join("");
   }
 
+  function buildPreviewHtmlFromEditor() {
+    const activeCode = (proActiveFile && proEditorFiles[proActiveFile]) || "";
+    const htmlCode = proEditorFiles["index.html"] || (activeCode.includes("<") ? activeCode : "");
+    const cssCode = proEditorFiles["style.css"] || "";
+    const jsCode = proEditorFiles["script.js"] || "";
+
+    if (/<!doctype html|<html[\s>]/i.test(activeCode)) {
+      return activeCode;
+    }
+    if (/<!doctype html|<html[\s>]/i.test(htmlCode)) {
+      return htmlCode;
+    }
+
+    return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>${cssCode}</style>
+</head>
+<body>
+  ${htmlCode || activeCode}
+  <script>${jsCode}<\/script>
+</body>
+</html>`;
+  }
+
+  function openStandalonePreviewPage() {
+    const previewPage = document.getElementById("fdStandalonePreviewPage");
+    const iframe = document.getElementById("fdStandalonePreviewFrame");
+    if (!previewPage || !iframe) return;
+    iframe.srcdoc = buildPreviewHtmlFromEditor();
+    previewPage.classList.remove("hidden");
+    previewPage.style.display = "flex";
+  }
+
+  function closeStandalonePreviewPage() {
+    const previewPage = document.getElementById("fdStandalonePreviewPage");
+    if (!previewPage) return;
+    previewPage.classList.add("hidden");
+    previewPage.style.display = "none";
+  }
+
   function initForDevProEditor() {
     const slot = document.getElementById("fordevEditorSlot");
-    if (!slot || slot.dataset.initialized === "1") return;
+    if (!slot) return;
+    if (slot.dataset.initialized === "1") return;
     slot.dataset.initialized = "1";
 
     loadProEditorFiles();
@@ -1577,13 +1335,14 @@ ${html || "<main><h1>ForDev App</h1></main>"}
 
         <div class="fd-pro-editor-body">
           <div id="fdProEditorHost" class="fd-pro-editor-host"></div>
-          <div id="fdProEditorPreviewWrap" class="fd-pro-editor-preview hidden">
-            <div class="fd-preview-bar">
-              <span>المعاينة الحية</span>
-              <button type="button" id="fdEdClosePreviewBtn">إخفاء المعاينة</button>
-            </div>
-            <iframe id="fdProEditorPreviewFrame" sandbox="allow-scripts allow-modals"></iframe>
+        </div>
+
+        <div id="fdStandalonePreviewPage" class="fd-standalone-preview-page hidden">
+          <div class="fd-preview-bar">
+            <span>صفحة المعاينة المستقلة</span>
+            <button type="button" id="fdEdClosePreviewBtn">← رجوع إلى المحرر</button>
           </div>
+          <iframe id="fdStandalonePreviewFrame" sandbox="allow-scripts allow-modals"></iframe>
         </div>
       </div>
     `;
@@ -1600,7 +1359,7 @@ ${html || "<main><h1>ForDev App</h1></main>"}
     });
 
     slot.querySelector("#fdEdNewFileBtn")?.addEventListener("click", () => {
-      const name = prompt("أدخل اسم الملف الجديد (مثال: app.js أو page.html):", "new.js");
+      const name = prompt("أدخل اسم الملف الجديد (مثال: index.html أو app.js):", "index.html");
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!(clean in proEditorFiles)) {
@@ -1613,35 +1372,15 @@ ${html || "<main><h1>ForDev App</h1></main>"}
     });
 
     slot.querySelector("#fdEdRunBtn")?.addEventListener("click", () => {
-      const previewWrap = document.getElementById("fdProEditorPreviewWrap");
-      const iframe = document.getElementById("fdProEditorPreviewFrame");
-      if (!previewWrap || !iframe) return;
-
-      const html = proEditorFiles["index.html"] || "";
-      const css = proEditorFiles["style.css"] || "";
-      const js = proEditorFiles["script.js"] || "";
-
-      iframe.srcdoc = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>${css}</style>
-</head>
-<body>
-  ${html}
-  <script>${js}<\/script>
-</body>
-</html>`;
-
-      previewWrap.classList.remove("hidden");
+      openStandalonePreviewPage();
     });
 
     slot.querySelector("#fdEdClosePreviewBtn")?.addEventListener("click", () => {
-      document.getElementById("fdProEditorPreviewWrap")?.classList.add("hidden");
+      closeStandalonePreviewPage();
     });
 
     slot.querySelector("#fdEdCopyBtn")?.addEventListener("click", async () => {
+      if (!proActiveFile || !(proActiveFile in proEditorFiles)) return;
       const text = proEditorFiles[proActiveFile] || "";
       try {
         await navigator.clipboard.writeText(text);
@@ -1652,13 +1391,14 @@ ${html || "<main><h1>ForDev App</h1></main>"}
     });
 
     slot.querySelector("#fdEdDownloadBtn")?.addEventListener("click", () => {
+      if (!proActiveFile || !(proActiveFile in proEditorFiles)) return;
       const text = proEditorFiles[proActiveFile] || "";
-      triggerFileDownload(proActiveFile, text);
+      triggerFileDownload(proActiveFile, text, "text/plain;charset=utf-8");
       showToast("تم تنزيل " + proActiveFile);
     });
 
     slot.querySelector("#fdEdCloseBtn")?.addEventListener("click", () => {
-      slot.classList.remove("editor-slot-open");
+      closeForDevEditor();
       if (typeof window.goToForDevSection === "function") {
         window.goToForDevSection("tools");
       }
@@ -1675,7 +1415,7 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       if (sectionEl.querySelector(selector)) return;
       const footer = document.createElement("footer");
       footer.className = extraClass ? `section-end-footer ${extraClass}` : "section-end-footer";
-      footer.textContent = "طور بواسطة DOT";
+      footer.innerHTML = buildDevelopedByHtml(state.uiLang);
       sectionEl.appendChild(footer);
     }
 
@@ -1700,12 +1440,12 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       bar.innerHTML = `
         <input type="search" class="section-search-input" data-section-search="${key}" placeholder="${placeholder}" aria-label="${placeholder}" />
         <button type="button" class="section-search-clear" data-clear-search="${key}" title="مسح البحث">✕</button>
-        <span class="section-search-count" data-search-count="${key}">100 عنصر</span>
+        <span class="section-search-count" data-search-count="${key}">5 عناصر</span>
       `;
       return bar;
     }
 
-    function createCustomSection(key, titleAr, searchPlaceholder, withBgTabs = false) {
+    function createCustomSection(key, titleAr, searchPlaceholder) {
       const sec = document.createElement("section");
       sec.className = "fordev-page-section";
       sec.dataset.pageKey = key;
@@ -1719,16 +1459,6 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       box.appendChild(head);
 
       box.appendChild(createSearchBar(key, searchPlaceholder));
-
-      if (withBgTabs) {
-        const tabs = document.createElement("div");
-        tabs.className = "icon-mode-tabs";
-        tabs.innerHTML = `
-          <button type="button" class="icon-mode-btn active" data-bg-tab="backgrounds">الخلفيات</button>
-          <button type="button" class="icon-mode-btn" data-bg-tab="illustrations">أيقونات توضيحية</button>
-        `;
-        box.appendChild(tabs);
-      }
 
       const grid = document.createElement("div");
       grid.className = "asset-grid";
@@ -1762,7 +1492,7 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       if (toolsSec) toolsPage.appendChild(toolsSec);
       if (workspaceSec) {
         ensureToolBackBar(workspaceSec);
-        ensureRealBuildPanel(workspaceSec);
+        ensureJsonOnlyBox(workspaceSec);
         toolsPage.appendChild(workspaceSec);
       }
       placeWeb3InsideToolsPage(toolsPage);
@@ -1771,26 +1501,20 @@ ${html || "<main><h1>ForDev App</h1></main>"}
 
       const templatesPage = createCustomSection(
         "templates",
-        "القوالب والأكواد الجاهزة",
-        "ابحث في القوالب (رقم، اسم، HTML، CSS، JS، Python)..."
+        "القوالب الجاهزة والقابلة للتخصيص",
+        "ابحث في القوالب (بورتفوليو، متجر، جوال، تطبيق، بايثون)..."
       );
       const designsPage = createCustomSection(
         "designs",
-        "التصاميم الجاهزة",
-        "ابحث في التصاميم الجاهزة (رقم، اسم، Layout، Theme)..."
-      );
-      const backgroundsPage = createCustomSection(
-        "backgrounds",
-        "الخلفيات والأيقونات التوضيحية",
-        "ابحث في الخلفيات والأيقونات التوضيحية (رقم، اسم، SVG، صورة)...",
-        true
+        "التصاميم الجاهزة والمنسقة",
+        "ابحث في التصاميم الجاهزة..."
       );
 
       stage.appendChild(toolsPage);
       stage.appendChild(templatesPage);
       stage.appendChild(designsPage);
-      stage.appendChild(backgroundsPage);
 
+      document.querySelectorAll('[data-page-key="backgrounds"], #assetPanelBackgrounds').forEach((el) => el.remove());
       if (assetsSec && assetsSec.parentElement) assetsSec.remove();
       document.querySelectorAll("body > .site-footer").forEach((f) => f.remove());
 
@@ -1800,7 +1524,6 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       sectionMap.tools = toolsPage;
       sectionMap.templates = templatesPage;
       sectionMap.designs = designsPage;
-      sectionMap.backgrounds = backgroundsPage;
 
       stageEl = stage;
       return stage;
@@ -1843,10 +1566,26 @@ ${html || "<main><h1>ForDev App</h1></main>"}
   })();
 
   document.addEventListener("input", (e) => {
-    const colorPicker = e.target.closest(".icon-custom-color-input");
-    if (colorPicker) {
-      currentIconColor = colorPicker.value || "#38bdf8";
-      renderBackgroundsSection();
+    const tplLib = window.ForDevTemplatesLibrary;
+
+    const nameInput = e.target.closest("[data-tpl-name]");
+    if (nameInput && tplLib) {
+      tplLib.update(nameInput.dataset.tplName, { brandName: nameInput.value });
+      renderTemplatesSection();
+      return;
+    }
+
+    const pColor = e.target.closest("[data-tpl-pcolor]");
+    if (pColor && tplLib) {
+      tplLib.update(pColor.dataset.tplPcolor, { primaryColor: pColor.value });
+      renderTemplatesSection();
+      return;
+    }
+
+    const sColor = e.target.closest("[data-tpl-scolor]");
+    if (sColor && tplLib) {
+      tplLib.update(sColor.dataset.tplScolor, { secondaryColor: sColor.value });
+      renderTemplatesSection();
       return;
     }
 
@@ -1857,7 +1596,6 @@ ${html || "<main><h1>ForDev App</h1></main>"}
 
     if (secKey === "templates") renderTemplatesSection();
     else if (secKey === "designs") renderDesignsSection();
-    else if (secKey === "backgrounds") renderBackgroundsSection();
   });
 
   document.addEventListener("click", (e) => {
@@ -1869,14 +1607,6 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       if (inputEl) inputEl.value = "";
       if (secKey === "templates") renderTemplatesSection();
       else if (secKey === "designs") renderDesignsSection();
-      else if (secKey === "backgrounds") renderBackgroundsSection();
-      return;
-    }
-
-    const quickColorBtn = e.target.closest("[data-icon-color]");
-    if (quickColorBtn) {
-      currentIconColor = quickColorBtn.dataset.iconColor || "#38bdf8";
-      renderBackgroundsSection();
       return;
     }
 
@@ -1886,27 +1616,13 @@ ${html || "<main><h1>ForDev App</h1></main>"}
       if (!key) return;
 
       if (key === "editor") {
-        window.setForDevNavActive?.("editor");
-        const slot = document.getElementById("fordevEditorSlot");
-        if (slot) slot.classList.add("editor-slot-open");
+        openForDevEditor();
         return;
       }
 
-      const slot = document.getElementById("fordevEditorSlot");
-      if (slot) slot.classList.remove("editor-slot-open");
-
+      closeForDevEditor();
       if (key === "tools") closeToolSeparatePage();
       window.goToForDevSection?.(key);
-      return;
-    }
-
-    const bgTabBtn = e.target.closest("[data-bg-tab]");
-    if (bgTabBtn) {
-      currentBgTab = bgTabBtn.dataset.bgTab || "backgrounds";
-      document.querySelectorAll("[data-bg-tab]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.bgTab === currentBgTab);
-      });
-      renderBackgroundsSection();
       return;
     }
 
@@ -1922,16 +1638,15 @@ ${html || "<main><h1>ForDev App</h1></main>"}
     }
   });
 
-  loadBuildConfig();
   loadSavedState();
   applyTheme(state.theme);
-  ensureMiddleEditorIconAndOrder();
-  initForDevProEditor();
+  ensureBottomNavWithoutBackgrounds();
+  closeForDevEditor();
   applyUiLanguage(state.uiLang);
   selectTool(state.toolId, true);
   window.initForDevPages();
   window.setForDevNavActive("tools");
   isToolPageOpen = false;
   syncHybridToolView();
-  renderDesignLibraries();
-})();
+  renderLibraries();
+})()
