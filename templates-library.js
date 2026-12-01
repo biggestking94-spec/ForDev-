@@ -6,6 +6,7 @@
       id: "portfolio-full",
       title: "موقع بورتفوليو شخصي كامل",
       category: "Portfolio Website",
+      extension: "html",
       targetSlot: 0,
       brandName: "DOTKING Portfolio",
       primaryColor: "#38bdf8",
@@ -54,6 +55,7 @@ ${items.map((it) => `<article class="card"><h3>${it}</h3><p>تنفيذ احتر�
       id: "ecommerce-full",
       title: "متجر إلكتروني متكامل",
       category: "E-commerce Website",
+      extension: "html",
       targetSlot: 1,
       brandName: "Nova Store",
       primaryColor: "#f59e0b",
@@ -92,14 +94,14 @@ header strong{color:var(--p)}
 <p>اكتشف منتجاتنا واستمتع بتجربة تسوق مميزة.</p>
 </section>
 <section class="grid">
-${items.map((it) => `<article class="card"><div class="product"></div><h3>${it}</h3><p>منتجات مختارة بجودة عالية.</p><button class="btn add">أضف للسلة</button></article>`).join("")}
+${items.map((it) => `<article class="card"><div class="product"></div><h3>${it}</h3><p>منتجات مختارة بجودة عالية.</p><button class="btn add" type="button">أضف للسلة</button></article>`).join("")}
 </section>
 <script>
-let count=0;
-document.querySelectorAll(".add").forEach(btn=>{
-btn.addEventListener("click",()=>{
-document.getElementById("cart").textContent=++count;
-});
+let count = 0;
+document.querySelectorAll(".add").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.getElementById("cart").textContent = ++count;
+  });
 });
 </script>
 </body>
@@ -110,6 +112,7 @@ document.getElementById("cart").textContent=++count;
       id: "business-full",
       title: "موقع شركة تقنية",
       category: "Business Website",
+      extension: "html",
       targetSlot: 2,
       brandName: "Nexora Business",
       primaryColor: "#38bdf8",
@@ -162,6 +165,7 @@ ${items.map((it) => `<article class="card"><h3>${it}</h3><p>حلول احترا�
       id: "restaurant-full",
       title: "موقع مطعم ومقهى",
       category: "Restaurant Website",
+      extension: "html",
       targetSlot: 3,
       brandName: "Taste House",
       primaryColor: "#fbbf24",
@@ -207,6 +211,7 @@ ${items.map((it, i) => `<article class="card"><h3>${it}</h3><p>أطباق طاز
       id: "education-full",
       title: "موقع تعليمي ودورات",
       category: "Education Website",
+      extension: "html",
       targetSlot: 4,
       brandName: "LearnHub",
       primaryColor: "#a78bfa",
@@ -252,6 +257,7 @@ ${items.map((it) => `<article class="card"><h3>${it}</h3><p>تعلم هذا ال
       id: "agency-full",
       title: "موقع وكالة تصميم وإبداع",
       category: "Creative Agency",
+      extension: "html",
       targetSlot: 5,
       brandName: "Pixel Studio",
       primaryColor: "#e879f9",
@@ -303,6 +309,7 @@ ${items.map((it, i) => `<article class="card"><div class="number">0${i + 1}</div
       id: "blog-full",
       title: "موقع أخبار ومقالات",
       category: "Blog / News Website",
+      extension: "html",
       targetSlot: 6,
       brandName: "Daily Insight",
       primaryColor: "#2dd4bf",
@@ -352,15 +359,15 @@ ${items.map((it, i) => `<article class="card"><div class="art">0${i + 1}</div><d
 <p>احصل على آخر المقالات والتحديثات.</p>
 <form id="subscribe">
 <input type="email" placeholder="البريد الإلكتروني" required>
-<button class="btn">اشتراك</button>
+<button class="btn" type="submit">اشتراك</button>
 </form>
 <p id="message"></p>
 </section>
 <script>
-document.getElementById("subscribe").addEventListener("submit",function(e){
-e.preventDefault();
-document.getElementById("message").textContent="تم تسجيل اشتراكك تجريبياً بنجاح.";
-this.reset();
+document.getElementById("subscribe").addEventListener("submit", function (e) {
+  e.preventDefault();
+  document.getElementById("message").textContent = "تم تسجيل اشتراكك تجريبياً بنجاح.";
+  this.reset();
 });
 </script>
 </body>
@@ -371,6 +378,7 @@ this.reset();
       id: "medical-full",
       title: "موقع عيادة طبية",
       category: "Medical Website",
+      extension: "html",
       targetSlot: 7,
       brandName: "Care Clinic",
       primaryColor: "#2dd4bf",
@@ -419,15 +427,15 @@ ${items.map((it) => `<article class="card"><h3>${it}</h3><p>خدمات متخص�
 <form id="booking">
 <input required placeholder="الاسم" style="padding:12px;border:1px solid #ccc;border-radius:8px">
 <input required type="tel" placeholder="رقم الهاتف" style="padding:12px;border:1px solid #ccc;border-radius:8px">
-<button class="btn">إرسال الطلب</button>
+<button class="btn" type="submit">إرسال الطلب</button>
 </form>
 <p id="message"></p>
 </section>
 <script>
-document.getElementById("booking").addEventListener("submit",function(e){
-e.preventDefault();
-document.getElementById("message").textContent="تم استلام طلبك تجريبياً. يرجى التواصل مع العيادة لتأكيد الموعد.";
-this.reset();
+document.getElementById("booking").addEventListener("submit", function (e) {
+  e.preventDefault();
+  document.getElementById("message").textContent = "تم استلام طلبك تجريبياً. يرجى التواصل مع العيادة لتأكيد الموعد.";
+  this.reset();
 });
 </script>
 </body>
@@ -438,6 +446,7 @@ this.reset();
       id: "realestate-full",
       title: "موقع عقارات",
       category: "Real Estate Website",
+      extension: "html",
       targetSlot: 8,
       brandName: "Horizon Estates",
       primaryColor: "#fbbf24",
@@ -493,6 +502,7 @@ ${items.map((it, i) => `<article class="card"><div class="art">0${i + 1}</div><d
       id: "landing-full",
       title: "صفحة هبوط احترافية",
       category: "Landing Page",
+      extension: "html",
       targetSlot: 9,
       brandName: "LaunchNow",
       primaryColor: "#38bdf8",
@@ -541,6 +551,451 @@ ${items.map((it, i) => `<article class="card"><h2 style="color:var(--s)">0${i + 
 </section>
 </body>
 </html>`
+    },
+
+    {
+      id: "python-login",
+      title: "نظام تسجيل الدخول",
+      category: "Python",
+      language: "python",
+      extension: "py",
+      targetSlot: "python",
+      brandName: "نظام تسجيل الدخول",
+      primaryColor: "#2563eb",
+      secondaryColor: "#10b981",
+      sections: ["التحقق من المستخدم", "كلمة المرور", "الصلاحيات"],
+      buildCode: ({ appName }) => `# ${appName} - Python Login System
+
+users = {
+    "admin": "1234",
+    "user": "pass"
+}
+
+def login(username, password):
+    if username in users and users[username] == password:
+        print("Welcome,", username)
+        return True
+
+    print("Invalid username or password")
+    return False
+
+username = input("Username: ")
+password = input("Password: ")
+
+login(username, password)
+`
+    },
+
+    {
+      id: "python-calculator",
+      title: "آلة حاسبة متقدمة",
+      category: "Python",
+      language: "python",
+      extension: "py",
+      targetSlot: "python",
+      brandName: "آلة حاسبة",
+      primaryColor: "#7c3aed",
+      secondaryColor: "#06b6d4",
+      sections: ["جمع وطرح", "ضرب وقسمة", "معالجة الأخطاء"],
+      buildCode: ({ appName }) => `# ${appName} - Python Calculator
+
+def calculator():
+    print("1. Addition")
+    print("2. Subtraction")
+    print("3. Multiplication")
+    print("4. Division")
+
+    choice = input("Choose operation: ")
+
+    a = float(input("First number: "))
+    b = float(input("Second number: "))
+
+    if choice == "1":
+        result = a + b
+    elif choice == "2":
+        result = a - b
+    elif choice == "3":
+        result = a * b
+    elif choice == "4":
+        if b == 0:
+            print("Cannot divide by zero")
+            return
+        result = a / b
+    else:
+        print("Invalid choice")
+        return
+
+    print("Result:", result)
+
+calculator()
+`
+    },
+
+    {
+      id: "php-registration",
+      title: "نظام تسجيل المستخدمين",
+      category: "PHP",
+      language: "php",
+      extension: "php",
+      targetSlot: "php",
+      brandName: "تسجيل المستخدمين",
+      primaryColor: "#777bb4",
+      secondaryColor: "#263238",
+      sections: ["التحقق من البريد", "تشفير كلمة المرور", "نموذج POST"],
+      buildCode: ({ appName }) => `<?php
+// ${appName} - PHP Registration Template
+
+$errors = [];
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $username = trim($_POST["username"] ?? "");
+    $email = trim($_POST["email"] ?? "");
+    $password = $_POST["password"] ?? "";
+
+    if ($username === "") {
+        $errors[] = "Username is required";
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Invalid email";
+    }
+
+    if (strlen($password) < 8) {
+        $errors[] = "Password must be at least 8 characters";
+    }
+
+    if (empty($errors)) {
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        echo "Registration successful!";
+    }
+}
+?>
+
+<form method="POST">
+    <input name="username" placeholder="Username">
+    <input name="email" type="email" placeholder="Email">
+    <input name="password" type="password" placeholder="Password">
+    <button type="submit">Register</button>
+</form>
+
+<?php foreach ($errors as $error): ?>
+    <p><?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?></p>
+<?php endforeach; ?>
+`
+    },
+
+    {
+      id: "java-students",
+      title: "إدارة الطلاب",
+      category: "Java",
+      language: "java",
+      extension: "java",
+      targetSlot: "java",
+      brandName: "إدارة الطلاب",
+      primaryColor: "#f89820",
+      secondaryColor: "#5382a1",
+      sections: ["قائمة الطلاب", "عرض الدرجات", "حساب المعدل"],
+      buildCode: ({ appName }) => `// ${appName}
+import java.util.ArrayList;
+
+class Student {
+    String name;
+    double grade;
+
+    Student(String name, double grade) {
+        this.name = name;
+        this.grade = grade;
+    }
+
+    void display() {
+        System.out.println(name + " - Grade: " + grade);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<Student> students = new ArrayList<>();
+
+        students.add(new Student("Ahmed", 90));
+        students.add(new Student("Ali", 85));
+
+        double total = 0;
+
+        for (Student student : students) {
+            student.display();
+            total += student.grade;
+        }
+
+        double average = total / students.size();
+        System.out.println("Average: " + average);
+    }
+}
+`
+    },
+
+    {
+      id: "cpp-data-manager",
+      title: "إدارة البيانات",
+      category: "C++",
+      language: "cpp",
+      extension: "cpp",
+      targetSlot: "cpp",
+      brandName: "إدارة البيانات",
+      primaryColor: "#00599c",
+      secondaryColor: "#659ad2",
+      sections: ["إضافة عنصر", "عرض القائمة", "قائمة أوامر"],
+      buildCode: ({ appName }) => `// ${appName}
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+int main() {
+    vector<string> names;
+    int choice;
+    string name;
+
+    do {
+        cout << "\\n1. Add Name";
+        cout << "\\n2. Show Names";
+        cout << "\\n0. Exit";
+        cout << "\\nChoose: ";
+
+        cin >> choice;
+
+        if (choice == 1) {
+            cout << "Enter name: ";
+            cin >> name;
+            names.push_back(name);
+            cout << "Added successfully!\\n";
+        } else if (choice == 2) {
+            for (size_t i = 0; i < names.size(); i++) {
+                cout << (i + 1) << ". " << names[i] << endl;
+            }
+        }
+    } while (choice != 0);
+
+    return 0;
+}
+`
+    },
+
+    {
+      id: "csharp-tasks",
+      title: "مدير المهام",
+      category: "C#",
+      language: "csharp",
+      extension: "cs",
+      targetSlot: "csharp",
+      brandName: "مدير المهام",
+      primaryColor: "#68217a",
+      secondaryColor: "#9b59b6",
+      sections: ["إضافة مهمة", "حالة الإنجاز", "عدد المهام"],
+      buildCode: ({ appName }) => `// ${appName}
+using System;
+using System.Collections.Generic;
+
+class TaskItem {
+    public string Name { get; set; }
+    public bool IsCompleted { get; set; }
+
+    public TaskItem(string name) {
+        Name = name;
+        IsCompleted = false;
+    }
+}
+
+class Program {
+    static void Main() {
+        List<TaskItem> tasks = new List<TaskItem>();
+
+        tasks.Add(new TaskItem("Learn C#"));
+        tasks.Add(new TaskItem("Build a project"));
+
+        foreach (var task in tasks) {
+            Console.WriteLine(task.Name + " - " + (task.IsCompleted ? "Done" : "Pending"));
+        }
+
+        Console.WriteLine("Total tasks: " + tasks.Count);
+    }
+}
+`
+    },
+
+    {
+      id: "sql-store",
+      title: "قاعدة بيانات متجر",
+      category: "SQL",
+      language: "sql",
+      extension: "sql",
+      targetSlot: "sql",
+      brandName: "قاعدة بيانات المتجر",
+      primaryColor: "#e38b29",
+      secondaryColor: "#34495e",
+      sections: ["العملاء", "المنتجات", "الطلبات"],
+      buildCode: ({ appName }) => `-- ${appName}
+
+CREATE TABLE customers (
+    id INTEGER PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE
+);
+
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    stock INTEGER DEFAULT 0
+);
+
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER,
+    order_date DATE,
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+
+INSERT INTO customers VALUES (1, 'Ahmed', 'ahmed@example.com');
+INSERT INTO products VALUES (1, 'Keyboard', 25.50, 10);
+
+SELECT * FROM customers;
+SELECT * FROM products;
+SELECT name, price FROM products WHERE price > 20;
+`
+    },
+
+    {
+      id: "typescript-users",
+      title: "إدارة المستخدمين",
+      category: "TypeScript",
+      language: "typescript",
+      extension: "ts",
+      targetSlot: "typescript",
+      brandName: "إدارة المستخدمين",
+      primaryColor: "#3178c6",
+      secondaryColor: "#235a97",
+      sections: ["واجهة User", "إضافة وحذف", "البحث بالمعرف"],
+      buildCode: ({ appName }) => `// ${appName} - TypeScript User Management
+
+interface User {
+    id: number;
+    name: string;
+    email: string;
+    active: boolean;
+}
+
+class UserManager {
+    private users: User[] = [];
+
+    addUser(user: User): void {
+        this.users.push(user);
+    }
+
+    getUsers(): User[] {
+        return this.users;
+    }
+
+    findUser(id: number): User | undefined {
+        return this.users.find((user) => user.id === id);
+    }
+
+    removeUser(id: number): void {
+        this.users = this.users.filter((user) => user.id !== id);
+    }
+}
+
+const manager = new UserManager();
+
+manager.addUser({
+    id: 1,
+    name: "Ahmed",
+    email: "ahmed@example.com",
+    active: true
+});
+
+console.log(manager.getUsers());
+console.log(manager.findUser(1));
+`
+    },
+
+    {
+      id: "go-rest-api",
+      title: "REST API",
+      category: "Go",
+      language: "go",
+      extension: "go",
+      targetSlot: "go",
+      brandName: "REST API",
+      primaryColor: "#00add8",
+      secondaryColor: "#007d9c",
+      sections: ["نقطة /api/users", "ترميز JSON", "تشغيل الخادم"],
+      buildCode: ({ appName }) => `// ${appName}
+package main
+
+import (
+    "encoding/json"
+    "log"
+    "net/http"
+)
+
+type User struct {
+    ID   int    \`json:"id"\`
+    Name string \`json:"name"\`
+}
+
+func usersHandler(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Content-Type", "application/json")
+
+    users := []User{
+        {ID: 1, Name: "Ahmed"},
+        {ID: 2, Name: "Ali"},
+    }
+
+    json.NewEncoder(w).Encode(users)
+}
+
+func main() {
+    http.HandleFunc("/api/users", usersHandler)
+    log.Println("Server running on :8080")
+    log.Fatal(http.ListenAndServe(":8080", nil))
+}
+`
+    },
+
+    {
+      id: "rust-text-tool",
+      title: "معالجة النصوص",
+      category: "Rust",
+      language: "rust",
+      extension: "rs",
+      targetSlot: "rust",
+      brandName: "أداة النصوص",
+      primaryColor: "#ce422b",
+      secondaryColor: "#8b2e20",
+      sections: ["حساب الأحرف", "حساب الكلمات", "تحويل الحالة"],
+      buildCode: ({ appName }) => `// ${appName}
+use std::io;
+
+fn main() {
+    let mut text = String::new();
+
+    println!("Enter your text:");
+
+    io::stdin()
+        .read_line(&mut text)
+        .expect("Failed to read input");
+
+    let characters = text.trim().chars().count();
+    let words = text.split_whitespace().count();
+    let uppercase = text.to_uppercase();
+    let lowercase = text.to_lowercase();
+
+    println!("Characters: {}", characters);
+    println!("Words: {}", words);
+    println!("Uppercase: {}", uppercase.trim());
+    println!("Lowercase: {}", lowercase.trim());
+}
+`
     }
   ];
 
@@ -581,7 +1036,7 @@ ${items.map((it, i) => `<article class="card"><h2 style="color:var(--s)">0${i + 
       const list = templates.map(hydrateTemplate);
       if (!term) return list;
       return list.filter((t) =>
-        [t.title, t.category, t.brandName, ...(t.sections || [])]
+        [t.title, t.category, t.brandName, t.language, ...(t.sections || [])]
           .filter(Boolean)
           .some((v) => String(v).toLowerCase().includes(term))
       );
