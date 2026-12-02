@@ -6,6 +6,20 @@
   const JSON_ONLY_TOOLS = new Set(["web-to-app", "web-pack"]);
   const DOT_WEBSITE_URL = "https://dot-website-poi.vercel.app/";
 
+  const RUNNER_LANG_MAP = {
+    py: { language: "python", version: "3.10.0" },
+    php: { language: "php", version: "8.2.3" },
+    java: { language: "java", version: "15.0.2" },
+    cpp: { language: "c++", version: "10.2.0" },
+    cc: { language: "c++", version: "10.2.0" },
+    cs: { language: "csharp", version: "6.12.0" },
+    ts: { language: "typescript", version: "5.0.3" },
+    go: { language: "go", version: "1.16.2" },
+    rs: { language: "rust", version: "1.68.2" },
+    sql: { language: "sqlite3", version: "3.36.0" },
+    js: { language: "javascript", version: "18.15.0" }
+  };
+
   const activeToolBadge = document.getElementById("activeToolBadge");
   const activeToolHint = document.getElementById("activeToolHint");
 
@@ -220,11 +234,32 @@
     return "html";
   }
 
+  function getDefaultFileNameForExt(ext = "html", code = "") {
+    const e = String(ext || "html").toLowerCase();
+    if (e === "java") {
+      const match = String(code || "").match(/public\s+class\s+([A-Za-z_][A-Za-z0-9_]*)/);
+      return `${match?.[1] || "Main"}.java`;
+    }
+    if (e === "py") return "main.py";
+    if (e === "php") return "index.php";
+    if (e === "cpp" || e === "cc" || e === "cxx") return "main.cpp";
+    if (e === "cs") return "Program.cs";
+    if (e === "sql") return "schema.sql";
+    if (e === "ts") return "index.ts";
+    if (e === "go") return "main.go";
+    if (e === "rs") return "main.rs";
+    if (e === "js") return "script.js";
+    if (e === "css") return "style.css";
+    return "index.html";
+  }
+
   function canRunTemplateInBrowser(tpl, langKey, code) {
-    if (langKey === "html") return true;
+    const supported = new Set([
+      "html", "python", "php", "java", "cpp", "csharp", "sql", "typescript", "go", "rust"
+    ]);
+    if (supported.has(langKey)) return true;
     const ext = String(tpl.extension || "").toLowerCase();
-    if (ext === "html" || ext === "htm") return true;
-    return /<!doctype html|<html[\s>]/i.test(String(code || ""));
+    return ext in RUNNER_LANG_MAP || ext === "html" || ext === "htm";
   }
 
   let toastTimer = null;
@@ -928,16 +963,21 @@
     showToast(`تم إدراج ${label} في المحرر (${proActiveFile})`);
   }
 
-  function runTemplateCodePreview(code, title = "معاينة القالب") {
+  function runTemplateCodePreview(code, title = "معاينة القالب", ext = "html") {
     if (!code) return;
     initForDevProEditor();
     loadProEditorFiles();
-    proEditorFiles["index.html"] = code;
-    proActiveFile = "index.html";
+
+    const targetFile = getDefaultFileNameForExt(ext, code);
+    proEditorFiles[targetFile] = code;
+    proActiveFile = targetFile;
     saveProEditorFiles();
+
+    renderProEditorTabs();
+    mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
     openForDevEditor();
     openStandalonePreviewPage();
-    showToast(`تشغيل معاينة: ${title}`);
+    showToast(`تشغيل ${title} (${targetFile})`);
   }
 
   function updateSectionCountBadge(sectionKey, count) {
@@ -1074,8 +1114,10 @@
             const codeSnippet = tpl.code.split("\n").slice(0, 14).join("\n");
             const highlightedSnippet = colorizeCodeText(codeSnippet, `template.${tpl.fileExt}`);
             const runBtnHtml = tpl.runnable
-              ? `<button type="button" class="asset-run-btn" data-run-code="${encodeURIComponent(tpl.code)}" data-run-title="${tpl.title}" data-encoded="1">▶ تجربة الكود</button>`
+              ? `<button type="button" class="asset-run-btn" data-run-code="${encodeURIComponent(tpl.code)}" data-run-title="${tpl.title}" data-run-ext="${tpl.fileExt}" data-encoded="1">▶ تجربة الكود</button>`
               : "";
+
+            const targetFileName = getDefaultFileNameForExt(tpl.fileExt, tpl.code);
 
             return `
           <div class="asset-card tpl-customizer-card" data-tpl-card="${tpl.id}">
@@ -1102,7 +1144,7 @@
             <div class="asset-actions">
               ${runBtnHtml}
               <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(tpl.code)}" data-encoded="1">نسخ الكود</button>
-              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(tpl.code)}" data-label="${tpl.title}" data-ext="${tpl.fileExt}" data-encoded="1">إدراج</button>
+              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(tpl.code)}" data-label="${tpl.title}" data-file="${targetFileName}" data-encoded="1">إدراج</button>
               <button type="button" class="asset-download-html-btn" data-download-html="${encodeURIComponent(tpl.code)}" data-filename="${tpl.id || "template"}.${tpl.fileExt}" data-encoded="1">تنزيل</button>
             </div>
           </div>
@@ -1121,7 +1163,11 @@
 
     gridEl.querySelectorAll(".asset-run-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        runTemplateCodePreview(btn.dataset.runCode || "", btn.dataset.runTitle || "معاينة القالب");
+        runTemplateCodePreview(
+          btn.dataset.runCode || "",
+          btn.dataset.runTitle || "معاينة القالب",
+          btn.dataset.runExt || "html"
+        );
       });
     });
 
@@ -1142,8 +1188,8 @@
       btn.addEventListener("click", () => {
         const text = btn.dataset.insert || "";
         const label = btn.dataset.label || "القالب";
-        const ext = btn.dataset.ext || "html";
-        insertAssetIntoEditor(text, label, `index.${ext}`);
+        const fname = btn.dataset.file || "index.html";
+        insertAssetIntoEditor(text, label, fname);
       });
     });
 
@@ -1473,13 +1519,256 @@
 </html>`;
   }
 
-  function openStandalonePreviewPage() {
+  function isWebPreviewFile(filename = "", code = "") {
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    if (ext === "html" || ext === "htm" || ext === "css") return true;
+    if (ext === "js" && (proEditorFiles["index.html"] || /document\.|window\./.test(code))) return true;
+    return /<!doctype html|<html[\s>]/i.test(code);
+  }
+
+  function buildConsoleOutputHtml(filename, langName, outputText, isError = false) {
+    const safeOut = escapeCodeHtml(outputText || "(لا توجد مخرجات نصية)");
+    const badgeColor = isError ? "#ef4444" : "#10b981";
+    const statusLabel = isError ? "خطأ في التنفيذ" : "تم التنفيذ بنجاح";
+
+    return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #070c17;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #10192d;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: ${badgeColor}22;
+      color: ${badgeColor};
+      border: 1px solid ${badgeColor}55;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    pre.console-out {
+      margin: 0;
+      padding: 16px;
+      border-radius: 14px;
+      background: #04070e;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: ${isError ? "#fca5a5" : "#e2e8f0"};
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      direction: ltr;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="console-header">
+    <span>الملف: <strong>${escapeCodeHtml(filename)}</strong> (${escapeCodeHtml(langName)})</span>
+    <span class="status-pill">${statusLabel}</span>
+  </div>
+  <pre class="console-out">${safeOut}</pre>
+</body>
+</html>`;
+  }
+
+  async function runCodeInMultiLangEngine(filename, code, stdinText = "") {
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    const target = RUNNER_LANG_MAP[ext];
+    const langLabel = target?.language || ext.toUpperCase() || "غير معروف";
+
+    if (ext === "js") {
+      const logs = [];
+      const fakeConsole = {
+        log: (...args) => logs.push(args.map((a) => (typeof a === "object" ? JSON.stringify(a, null, 2) : String(a))).join(" ")),
+        error: (...args) => logs.push("Error: " + args.map(String).join(" ")),
+        warn: (...args) => logs.push("Warn: " + args.map(String).join(" "))
+      };
+      try {
+        const fn = new Function("console", "stdin", code);
+        const ret = fn(fakeConsole, stdinText);
+        if (ret !== undefined) logs.push(String(ret));
+        return buildConsoleOutputHtml(filename, "javascript (browser)", logs.join("\n"), false);
+      } catch (err) {
+        return buildConsoleOutputHtml(filename, "javascript (browser)", err.stack || err.message, true);
+      }
+    }
+
+    if (ext === "ts") {
+      try {
+        if (!window.ts) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/typescript@5.4.5/lib/typescript.min.js";
+            s.onload = resolve;
+            s.onerror = () => reject(new Error("تعذر تحميل مترجم TypeScript"));
+            document.head.appendChild(s);
+          });
+        }
+
+        const transpiled = window.ts.transpileModule(code, {
+          compilerOptions: {
+            target: window.ts.ScriptTarget.ES2020,
+            module: window.ts.ModuleKind.CommonJS
+          }
+        });
+
+        const logs = [];
+        const fakeConsole = {
+          log: (...args) => logs.push(args.map((a) => (typeof a === "object" ? JSON.stringify(a, null, 2) : String(a))).join(" ")),
+          error: (...args) => logs.push("Error: " + args.map(String).join(" ")),
+          warn: (...args) => logs.push("Warn: " + args.map(String).join(" "))
+        };
+        const exportsObj = {};
+        const moduleObj = { exports: exportsObj };
+        const fn = new Function("console", "exports", "module", "stdin", transpiled.outputText);
+        const ret = fn(fakeConsole, exportsObj, moduleObj, stdinText);
+        if (ret !== undefined) logs.push(String(ret));
+
+        const output = logs.length
+          ? logs.join("\n")
+          : `تمت ترجمة TypeScript بنجاح.\n\n--- Compiled JS ---\n${transpiled.outputText}`;
+
+        return buildConsoleOutputHtml(filename, "typescript (browser)", output, false);
+      } catch (err) {
+        return buildConsoleOutputHtml(filename, "typescript (browser)", err.stack || err.message, true);
+      }
+    }
+
+    if (ext === "sql") {
+      try {
+        if (!window.initSqlJs) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
+            s.onload = resolve;
+            s.onerror = () => reject(new Error("تعذر تحميل محرك SQLite"));
+            document.head.appendChild(s);
+          });
+        }
+
+        const SQL = await window.initSqlJs({
+          locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+        });
+        const db = new SQL.Database();
+        const results = db.exec(code);
+        db.close();
+
+        if (!results.length) {
+          return buildConsoleOutputHtml(filename, "sqlite (browser)", "تم تنفيذ استعلامات SQL بنجاح (بدون صفوف مُرجعة).", false);
+        }
+
+        const formatted = results
+          .map((res) => {
+            const header = res.columns.join(" | ");
+            const rows = res.values.map((r) => r.join(" | ")).join("\n");
+            return `${header}\n${"-".repeat(Math.max(header.length, 10))}\n${rows}`;
+          })
+          .join("\n\n");
+
+        return buildConsoleOutputHtml(filename, "sqlite (browser)", formatted, false);
+      } catch (err) {
+        return buildConsoleOutputHtml(filename, "sqlite (browser)", err.message || String(err), true);
+      }
+    }
+
+    if (!target) {
+      return buildConsoleOutputHtml(
+        filename,
+        langLabel,
+        "هذا الامتداد غير مدعوم للتشغيل المباشر.",
+        true
+      );
+    }
+
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ext,
+          code,
+          stdin: stdinText
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        return buildConsoleOutputHtml(
+          filename,
+          langLabel,
+          data?.error || `فشل التشغيل (HTTP ${res.status})`,
+          true
+        );
+      }
+
+      return buildConsoleOutputHtml(
+        filename,
+        langLabel,
+        data.output || "",
+        Boolean(data.isError)
+      );
+    } catch (err) {
+      return buildConsoleOutputHtml(
+        filename,
+        langLabel,
+        `تعذر الوصول إلى نقطة التشغيل (/api/run). إذا كنت تختبر محليًا بدون خادم Vercel، ارفع المشروع على Vercel أو شغّله عبر vercel dev.\nالتفاصيل: ${err.message}`,
+        true
+      );
+    }
+  }
+
+  async function openStandalonePreviewPage() {
     const previewPage = document.getElementById("fdStandalonePreviewPage");
     const iframe = document.getElementById("fdStandalonePreviewFrame");
     if (!previewPage || !iframe) return;
-    iframe.srcdoc = buildPreviewHtmlFromEditor();
+
+    const filename = proActiveFile || "index.html";
+    const activeCode = proEditorFiles[filename] || "";
+
     previewPage.classList.remove("hidden");
     previewPage.style.display = "flex";
+
+    if (isWebPreviewFile(filename, activeCode)) {
+      iframe.srcdoc = buildPreviewHtmlFromEditor();
+      return;
+    }
+
+    let stdinText = "";
+    if (/\b(input\s*\(|Scanner|cin\s*>>|Console\.ReadLine|read_line|fgets\s*\()/i.test(activeCode)) {
+      const userIn = prompt(
+        "هذا الكود يطلب مدخلات (Input). اكتب كل قيمة في سطر منفصل (أو اتركه فارغًا):",
+        ""
+      );
+      if (userIn !== null) stdinText = userIn;
+    }
+
+    iframe.srcdoc = buildConsoleOutputHtml(
+      filename,
+      "جاري التشغيل...",
+      "⏳ يتم تنفيذ الكود الآن، يرجى الانتظار..."
+    );
+    const resultHtml = await runCodeInMultiLangEngine(filename, activeCode, stdinText);
+    iframe.srcdoc = resultHtml;
   }
 
   function closeStandalonePreviewPage() {
@@ -1505,7 +1794,7 @@
           </div>
           <div class="fd-pro-editor-actions">
             <button type="button" id="fdEdNewFileBtn" title="ملف جديد">+ ملف</button>
-            <button type="button" id="fdEdRunBtn" class="primary">▶ معاينة</button>
+            <button type="button" id="fdEdRunBtn" class="primary">▶ تشغيل</button>
             <button type="button" id="fdEdCopyBtn">نسخ</button>
             <button type="button" id="fdEdDownloadBtn">تنزيل</button>
             <button type="button" id="fdEdCloseBtn" title="إغلاق">✕</button>
@@ -1520,7 +1809,7 @@
 
         <div id="fdStandalonePreviewPage" class="fd-standalone-preview-page hidden">
           <div class="fd-preview-bar">
-            <span>صفحة المعاينة المستقلة</span>
+            <span>نتيجة التشغيل والمعاينة</span>
             <button type="button" id="fdEdClosePreviewBtn">← رجوع إلى المحرر</button>
           </div>
           <iframe id="fdStandalonePreviewFrame" sandbox="allow-scripts allow-modals"></iframe>
@@ -1540,7 +1829,7 @@
     });
 
     slot.querySelector("#fdEdNewFileBtn")?.addEventListener("click", () => {
-      const name = prompt("أدخل اسم الملف الجديد (مثال: index.html أو app.js):", "index.html");
+      const name = prompt("أدخل اسم الملف الجديد (مثال: index.html أو main.py أو Main.java):", "index.html");
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!(clean in proEditorFiles)) {
