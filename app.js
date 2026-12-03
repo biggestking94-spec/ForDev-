@@ -1737,6 +1737,107 @@
     }
   }
 
+  function promptForInputsModal(filename, activeCode) {
+    return new Promise((resolve) => {
+      const existing = document.getElementById("fdStdinModal");
+      if (existing) existing.remove();
+
+      const lines = String(activeCode || "").split("\n");
+      const inputHints = [];
+      lines.forEach((line, idx) => {
+        if (/\b(input\s*\(|Scanner|cin\s*>>|Console\.ReadLine|read_line|fgets\s*\()/i.test(line)) {
+          inputHints.push(`السطر ${idx + 1}: ${line.trim()}`);
+        }
+      });
+
+      const overlay = document.createElement("div");
+      overlay.id = "fdStdinModal";
+      overlay.style.cssText = `
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(2, 6, 23, 0.78);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      `;
+
+      const card = document.createElement("div");
+      card.style.cssText = `
+        width: 100%;
+        max-width: 460px;
+        background: #0b1222;
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-family: system-ui, -apple-system, sans-serif;
+      `;
+
+      const hintsHtml = inputHints.length
+        ? `<div style="background:#060a14;border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:10px;font-size:12px;color:#cbd5e1;max-height:110px;overflow:auto;">
+             <div style="font-weight:700;color:#38bdf8;margin-bottom:6px;">مواضع طلب الإدخال المكتشفة (${inputHints.length}):</div>
+             ${inputHints.map((h) => `<div style="direction:ltr;text-align:left;font-family:monospace;margin-bottom:3px;">${escapeCodeHtml(h)}</div>`).join("")}
+           </div>`
+        : "";
+
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">إدخال بيانات التشغيل (stdin)</strong>
+          <span style="font-size:12px;color:#94a3b8;">${escapeCodeHtml(filename)}</span>
+        </div>
+        <p style="margin:0;font-size:12.5px;color:#94a3b8;line-height:1.6;">
+          اكتب كل قيمة في سطر مستقل حسب ترتيب طلبها في الكود (السطر الأول للمدخل الأول، والسطر الثاني للمدخل الثاني وهكذا).
+        </p>
+        ${hintsHtml}
+        <textarea id="fdStdinTextarea" rows="5" placeholder="مثال:\nأحمد\n25" style="
+          width:100%;
+          box-sizing:border-box;
+          background:#04070e;
+          color:#f8fafc;
+          border:1px solid rgba(148,163,184,0.28);
+          border-radius:12px;
+          padding:12px;
+          font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+          font-size:13px;
+          direction:ltr;
+          text-align:left;
+          resize:vertical;
+          outline:none;
+        "></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" id="fdStdinCancel" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#e2e8f0;cursor:pointer;font-size:13px;">إلغاء</button>
+          <button type="button" id="fdStdinRunEmpty" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#7dd3fc;cursor:pointer;font-size:13px;">تشغيل بدون مدخلات</button>
+          <button type="button" id="fdStdinSubmit" style="padding:8px 16px;border-radius:10px;border:none;background:#2563eb;color:#ffffff;font-weight:700;cursor:pointer;font-size:13px;">▶ تشغيل بالمدخلات</button>
+        </div>
+      `;
+
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+
+      const textarea = card.querySelector("#fdStdinTextarea");
+      setTimeout(() => textarea?.focus(), 30);
+
+      const cleanup = (val) => {
+        overlay.remove();
+        resolve(val);
+      };
+
+      card.querySelector("#fdStdinCancel")?.addEventListener("click", () => cleanup(null));
+      card.querySelector("#fdStdinRunEmpty")?.addEventListener("click", () => cleanup(""));
+      card.querySelector("#fdStdinSubmit")?.addEventListener("click", () => cleanup(textarea?.value ?? ""));
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) cleanup(null);
+      });
+    });
+  }
+
   async function openStandalonePreviewPage() {
     const previewPage = document.getElementById("fdStandalonePreviewPage");
     const iframe = document.getElementById("fdStandalonePreviewFrame");
@@ -1744,6 +1845,22 @@
 
     const filename = proActiveFile || "index.html";
     const activeCode = proEditorFiles[filename] || "";
+
+    if (!isWebPreviewFile(filename, activeCode) && /\b(input\s*\(|Scanner|cin\s*>>|Console\.ReadLine|read_line|fgets\s*\()/i.test(activeCode)) {
+      const userIn = await promptForInputsModal(filename, activeCode);
+      if (userIn === null) return;
+
+      previewPage.classList.remove("hidden");
+      previewPage.style.display = "flex";
+      iframe.srcdoc = buildConsoleOutputHtml(
+        filename,
+        "جاري التشغيل...",
+        "⏳ يتم تنفيذ الكود الآن، يرجى الانتظار..."
+      );
+      const resultHtml = await runCodeInMultiLangEngine(filename, activeCode, userIn);
+      iframe.srcdoc = resultHtml;
+      return;
+    }
 
     previewPage.classList.remove("hidden");
     previewPage.style.display = "flex";
@@ -1753,21 +1870,12 @@
       return;
     }
 
-    let stdinText = "";
-    if (/\b(input\s*\(|Scanner|cin\s*>>|Console\.ReadLine|read_line|fgets\s*\()/i.test(activeCode)) {
-      const userIn = prompt(
-        "هذا الكود يطلب مدخلات (Input). اكتب كل قيمة في سطر منفصل (أو اتركه فارغًا):",
-        ""
-      );
-      if (userIn !== null) stdinText = userIn;
-    }
-
     iframe.srcdoc = buildConsoleOutputHtml(
       filename,
       "جاري التشغيل...",
       "⏳ يتم تنفيذ الكود الآن، يرجى الانتظار..."
     );
-    const resultHtml = await runCodeInMultiLangEngine(filename, activeCode, stdinText);
+    const resultHtml = await runCodeInMultiLangEngine(filename, activeCode, "");
     iframe.srcdoc = resultHtml;
   }
 
