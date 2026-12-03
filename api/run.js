@@ -17,6 +17,13 @@ const COMPILER_IDS = {
   javascript: "nodejs-24"
 };
 
+function pickText(...vals) {
+  for (const v of vals) {
+    if (typeof v === "string" && v.length > 0) return v;
+  }
+  return "";
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method Not Allowed" });
@@ -61,11 +68,39 @@ export default async function handler(req, res) {
       });
     }
 
-    const compileErr = data.compile_output || data.compileStderr || "";
-    const stdout = data.stdout || "";
-    const stderr = data.stderr || "";
-    const exitCode = typeof data.exit_code === "number" ? data.exit_code : (data.exitCode ?? 0);
-    const combined = [compileErr, stdout, stderr].filter(Boolean).join("\n").trim();
+    const compileErr = pickText(
+      data?.compile_output,
+      data?.compileStderr,
+      data?.compile_stderr,
+      data?.compile?.stderr
+    );
+
+    const stdout = pickText(
+      data?.stdout,
+      data?.output,
+      data?.result,
+      data?.run?.stdout
+    );
+
+    const stderr = pickText(
+      data?.stderr,
+      data?.error,
+      data?.run?.stderr
+    );
+
+    const exitCode =
+      typeof data?.exit_code === "number"
+        ? data.exit_code
+        : typeof data?.exitCode === "number"
+        ? data.exitCode
+        : (data?.run?.code ?? 0);
+
+    let combined = [compileErr, stdout, stderr].filter(Boolean).join("\n").trim();
+
+    if (!combined) {
+      combined = "تم استلام ردّ من الخادم ولكن بدون نص مخرجات. تفاصيل الردّ:\n" + JSON.stringify(data, null, 2);
+    }
+
     const isError = Boolean(compileErr || stderr || exitCode !== 0);
 
     return res.status(200).json({
