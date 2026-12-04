@@ -2596,10 +2596,27 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070c1
     }
   ];
 
-  // إزالة أي تكرار محتمل في id كطبقة أمان إضافية
+  // إزالة أي تكرار في id وضمان سلامة البيانات
   const UNIQUE_ITEMS = Array.from(
     new Map(ITEMS.map((item) => [item.id, item])).values()
   );
+
+  function resolveItem(idOrItem) {
+    if (!idOrItem) return null;
+    if (typeof idOrItem === "object" && idOrItem.code) return idOrItem;
+    return UNIQUE_ITEMS.find((item) => item.id === String(idOrItem)) || null;
+  }
+
+  function sanitizeFilename(name, fallback = "fordev-snippet", ext = "html") {
+    const clean = String(name || fallback)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/gi, "-")
+      .replace(/^-+|-+$/g, "");
+    const safeBase = clean || fallback;
+    const safeExt = String(ext || "html").replace(/^\.+/, "") || "html";
+    return `${safeBase}.${safeExt}`;
+  }
 
   function search(query = "") {
     const q = String(query || "").trim().toLowerCase();
@@ -2617,14 +2634,81 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070c1
     });
   }
 
+  function byCategory(category = "") {
+    const c = String(category || "").trim().toLowerCase();
+    if (!c || c === "all") return UNIQUE_ITEMS.slice();
+    return UNIQUE_ITEMS.filter(
+      (item) => String(item.category || "").toLowerCase() === c
+    );
+  }
+
+  function getById(id) {
+    return UNIQUE_ITEMS.find((item) => item.id === String(id)) || null;
+  }
+
   function getCategories() {
     return Array.from(new Set(UNIQUE_ITEMS.map((item) => item.category)));
+  }
+
+  function downloadItem(idOrItem, customFilename = "") {
+    const item = resolveItem(idOrItem);
+    if (!item || typeof item.code !== "string") return false;
+
+    const filename = sanitizeFilename(
+      customFilename || item.id,
+      item.id || "snippet",
+      item.extension || "html"
+    );
+
+    const blob = new Blob([item.code], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  }
+
+  async function copyCode(idOrItem) {
+    const item = resolveItem(idOrItem);
+    if (!item || typeof item.code !== "string") return false;
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(item.code);
+        return true;
+      } catch (_) {
+        // ننتقل للطريقة الاحتياطية في حال رفض الصلاحية
+      }
+    }
+
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = item.code;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
   }
 
   const libraryAPI = {
     items: UNIQUE_ITEMS,
     search,
-    getCategories
+    byCategory,
+    getById,
+    getCategories,
+    downloadItem,
+    copyCode
   };
 
   window.ForDevAnimationLibrary = libraryAPI;
