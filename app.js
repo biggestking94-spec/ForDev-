@@ -7,17 +7,17 @@
   const DOT_WEBSITE_URL = "https://dot-website-poi.vercel.app/";
 
   const RUNNER_LANG_MAP = {
-    py: { language: "python", version: "3.10.0" },
-    php: { language: "php", version: "8.2.3" },
-    java: { language: "java", version: "15.0.2" },
-    cpp: { language: "c++", version: "10.2.0" },
-    cc: { language: "c++", version: "10.2.0" },
-    cs: { language: "csharp", version: "6.12.0" },
-    ts: { language: "typescript", version: "5.0.3" },
-    go: { language: "go", version: "1.16.2" },
-    rs: { language: "rust", version: "1.68.2" },
-    sql: { language: "sqlite3", version: "3.36.0" },
-    js: { language: "javascript", version: "18.15.0" }
+    py: { language: "python", version: "3.14" },
+    php: { language: "php", version: "8.5" },
+    java: { language: "java", version: "25" },
+    cpp: { language: "c++", version: "15" },
+    cc: { language: "c++", version: "15" },
+    cs: { language: "csharp", version: "10" },
+    ts: { language: "typescript", version: "deno" },
+    go: { language: "go", version: "1.26" },
+    rs: { language: "rust", version: "1.93" },
+    sql: { language: "sqlite3", version: "3" },
+    js: { language: "javascript", version: "24" }
   };
 
   const activeToolBadge = document.getElementById("activeToolBadge");
@@ -74,7 +74,8 @@
 
   const searchQueries = {
     templates: "",
-    designs: ""
+    designs: "",
+    motion3d: ""
   };
   let selectedTemplateLang = "ALL";
 
@@ -113,6 +114,7 @@
       navTemplates: "القوالب",
       navDesigns: "التصاميم الجاهزة",
       navEditor: "المحرر",
+      navMotion3d: "3D & Motion",
       backToTools: "← رجوع إلى الأدوات",
       jsonOnlyBtn: "إنشاء وتنزيل ملف JSON"
     },
@@ -139,6 +141,7 @@
       navTemplates: "Templates",
       navDesigns: "Ready Designs",
       navEditor: "Editor",
+      navMotion3d: "3D & Motion",
       backToTools: "← Back to Tools",
       jsonOnlyBtn: "Generate & Download JSON File"
     }
@@ -278,14 +281,16 @@
   window.showToast = showToast;
 
   function closeForDevEditor() {
-    const slot = document.getElementById("fordevEditorSlot");
-    if (slot) slot.classList.remove("editor-slot-open");
     closeStandalonePreviewPage();
   }
 
   function openForDevEditor() {
     initForDevProEditor();
+    const centerMount = document.getElementById("fordevCenterEditorMount");
     const slot = document.getElementById("fordevEditorSlot");
+    if (centerMount && slot && slot.parentElement !== centerMount) {
+      centerMount.appendChild(slot);
+    }
     if (slot) slot.classList.add("editor-slot-open");
     window.setForDevNavActive?.("editor");
   }
@@ -361,13 +366,19 @@
       `<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 5-4 14"/>`
     );
 
+    const motion3dBtn = getOrCreateNavBtn(
+      "motion3d",
+      dict.navMotion3d,
+      `<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="m12 12 8-4.5"/><path d="M12 12v9"/><path d="m12 12-8-4.5"/>`
+    );
+
     const toolsBtn = getOrCreateNavBtn(
       "tools",
       dict.navTools,
       `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`
     );
 
-    [templatesBtn, designsBtn, editorBtn, toolsBtn].forEach((btn) => {
+    [templatesBtn, designsBtn, editorBtn, motion3dBtn, toolsBtn].forEach((btn) => {
       navBar.appendChild(btn);
     });
 
@@ -710,6 +721,7 @@
       templates: (I18N[lang] || I18N.ar).navTemplates,
       designs: (I18N[lang] || I18N.ar).navDesigns,
       editor: (I18N[lang] || I18N.ar).navEditor,
+      motion3d: (I18N[lang] || I18N.ar).navMotion3d,
       tools: (I18N[lang] || I18N.ar).navTools
     };
 
@@ -960,6 +972,7 @@
     renderProEditorTabs();
     mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
     openForDevEditor();
+    window.goToForDevSection?.("editor");
     showToast(`تم إدراج ${label} في المحرر (${proActiveFile})`);
   }
 
@@ -1258,9 +1271,76 @@
     });
   }
 
+  function render3DAnimationSection() {
+    const gridEl = document.querySelector('[data-page-key="motion3d"] .asset-grid');
+    if (!gridEl) return;
+
+    const lib = window.ForDev3DAnimationLibrary;
+    const items = lib ? lib.search(searchQueries.motion3d || "") : [];
+    updateSectionCountBadge("motion3d", items.length);
+
+    gridEl.innerHTML = items.length
+      ? items
+          .map(
+            (item) => `
+          <div class="asset-card">
+            <div class="asset-preview">${item.previewHtml || ""}</div>
+            <div class="asset-title">${item.title || "عنصر 3D / Animation"}</div>
+            <div class="asset-meta">${item.category || "3D & Animation"}</div>
+            <div class="asset-actions">
+              <button type="button" class="asset-run-btn" data-run-code="${encodeURIComponent(item.code || "")}" data-run-title="${item.title || "معاينة 3D"}" data-run-ext="${item.extension || "html"}" data-encoded="1">▶ تجربة</button>
+              <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(item.code || "")}" data-encoded="1">نسخ الكود</button>
+              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(item.code || "")}" data-label="${item.title || "عنصر 3D"}" data-file="index.html" data-encoded="1">إدراج</button>
+            </div>
+          </div>
+        `
+          )
+          .join("")
+      : `<p class="empty-search-msg">لا توجد عناصر 3D أو أنيميشن مطابقة للبحث.</p>`;
+
+    gridEl.querySelectorAll('[data-encoded="1"]').forEach((btn) => {
+      if (btn.dataset.copy) btn.dataset.copy = decodeURIComponent(btn.dataset.copy);
+      if (btn.dataset.insert) btn.dataset.insert = decodeURIComponent(btn.dataset.insert);
+      if (btn.dataset.runCode) btn.dataset.runCode = decodeURIComponent(btn.dataset.runCode);
+      btn.removeAttribute("data-encoded");
+    });
+
+    gridEl.querySelectorAll(".asset-run-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        runTemplateCodePreview(
+          btn.dataset.runCode || "",
+          btn.dataset.runTitle || "معاينة 3D",
+          btn.dataset.runExt || "html"
+        );
+      });
+    });
+
+    gridEl.querySelectorAll(".asset-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.copy || "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(I18N[state.uiLang]?.copied || "تم النسخ");
+        } catch {
+          showToast("تعذر النسخ تلقائيًا");
+        }
+      });
+    });
+
+    gridEl.querySelectorAll(".asset-insert-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.dataset.insert || "";
+        const label = btn.dataset.label || "عنصر 3D";
+        insertAssetIntoEditor(text, label, "index.html");
+      });
+    });
+  }
+
   function renderLibraries() {
     renderTemplatesSection();
     renderDesignsSection();
+    render3DAnimationSection();
     refreshAllFooters();
   }
 
@@ -1419,7 +1499,7 @@
     hostEl.innerHTML = "";
 
     if (!filename || !(filename in proEditorFiles)) {
-      hostEl.innerHTML = `<div class="fd-empty-editor-state">لا يوجد ملف معروض حاليًا. اضغط «+ ملف» لإنشاء ملف جديد أو «إدراج» من القوالب والتصاميم.</div>`;
+      hostEl.innerHTML = `<div class="fd-empty-editor-state">لا يوجد ملف معروض حاليًا. اضغط «+ ملف» لإنشاء ملف جديد أو «إدراج» من القوالب والتصاميم و3D.</div>`;
       return;
     }
 
@@ -1905,7 +1985,6 @@
             <button type="button" id="fdEdRunBtn" class="primary">▶ تشغيل</button>
             <button type="button" id="fdEdCopyBtn">نسخ</button>
             <button type="button" id="fdEdDownloadBtn">تنزيل</button>
-            <button type="button" id="fdEdCloseBtn" title="إغلاق">✕</button>
           </div>
         </div>
 
@@ -1974,13 +2053,6 @@
       triggerFileDownload(proActiveFile, text, "text/plain;charset=utf-8");
       showToast("تم تنزيل " + proActiveFile);
     });
-
-    slot.querySelector("#fdEdCloseBtn")?.addEventListener("click", () => {
-      closeForDevEditor();
-      if (typeof window.goToForDevSection === "function") {
-        window.goToForDevSection("tools");
-      }
-    });
   }
 
   (() => {
@@ -2018,7 +2090,7 @@
       bar.innerHTML = `
         <input type="search" class="section-search-input" data-section-search="${key}" placeholder="${placeholder}" aria-label="${placeholder}" />
         <button type="button" class="section-search-clear" data-clear-search="${key}" title="مسح البحث">✕</button>
-        <span class="section-search-count" data-search-count="${key}">5 عناصر</span>
+        <span class="section-search-count" data-search-count="${key}">0 عنصر</span>
       `;
       return bar;
     }
@@ -2047,9 +2119,39 @@
       return sec;
     }
 
+    function createCenterEditorPage() {
+      const sec = document.createElement("section");
+      sec.className = "fordev-page-section fordev-center-editor-page";
+      sec.dataset.pageKey = "editor";
+
+      const box = document.createElement("div");
+      box.className = "design-assets-section center-editor-box";
+      box.innerHTML = `
+        <div class="section-head">
+          <h2>محرر ForDev المركزي</h2>
+        </div>
+        <div id="fordevCenterEditorMount" class="fordev-center-editor-mount"></div>
+      `;
+
+      sec.appendChild(box);
+      appendSectionFooter(sec);
+      return sec;
+    }
+
+    function syncEditorSlotIntoCenter() {
+      const centerMount = document.getElementById("fordevCenterEditorMount");
+      const slot = document.getElementById("fordevEditorSlot");
+      if (!centerMount || !slot) return;
+      if (slot.parentElement !== centerMount) {
+        centerMount.appendChild(slot);
+      }
+      slot.classList.add("editor-slot-open");
+    }
+
     function initHorizontalPages() {
       if (stageEl && stageEl.isConnected) {
         placeWeb3InsideToolsPage(sectionMap.tools);
+        syncEditorSlotIntoCenter();
         return stageEl;
       }
 
@@ -2061,6 +2163,24 @@
 
       const stage = document.createElement("div");
       stage.id = "fordevHorizontalStage";
+      stage.style.display = "flex";
+      stage.style.overflowX = "auto";
+      stage.style.scrollSnapType = "x mandatory";
+
+      const templatesPage = createCustomSection(
+        "templates",
+        "القوالب الجاهزة والقابلة للتخصيص",
+        "ابحث في القوالب (بورتفوليو، متجر، جوال، تطبيق، بايثون)..."
+      );
+      ensureTemplateLangFilterBar(templatesPage);
+
+      const designsPage = createCustomSection(
+        "designs",
+        "التصاميم الجاهزة والمنسقة",
+        "ابحث في التصاميم الجاهزة..."
+      );
+
+      const editorPage = createCenterEditorPage();
 
       const toolsPage = document.createElement("section");
       toolsPage.className = "fordev-page-section";
@@ -2077,22 +2197,24 @@
       appendSectionFooter(toolsPage);
       appendSectionFooter(toolsPage, "tool-detail-footer");
 
-      const templatesPage = createCustomSection(
-        "templates",
-        "القوالب الجاهزة والقابلة للتخصيص",
-        "ابحث في القوالب (بورتفوليو، متجر، جوال، تطبيق، بايثون)..."
-      );
-      ensureTemplateLangFilterBar(templatesPage);
-
-      const designsPage = createCustomSection(
-        "designs",
-        "التصاميم الجاهزة والمنسقة",
-        "ابحث في التصاميم الجاهزة..."
+      const motion3dPage = createCustomSection(
+        "motion3d",
+        "3D & Animation Website",
+        "ابحث في عناصر 3D والأنيميشن (مكعب، حركة، بطاقة، انتقالات)..."
       );
 
-      stage.appendChild(toolsPage);
+      // ترتيب الأقسام بحيث يتوسط المحرر (editor) المشهد وتكون باقي الأقسام بجانبه
       stage.appendChild(templatesPage);
       stage.appendChild(designsPage);
+      stage.appendChild(editorPage);
+      stage.appendChild(toolsPage);
+      stage.appendChild(motion3dPage);
+
+      stage.querySelectorAll(".fordev-page-section").forEach((p) => {
+        p.style.minWidth = "100%";
+        p.style.flexShrink = "0";
+        p.style.scrollSnapAlign = "start";
+      });
 
       document.querySelectorAll('[data-page-key="backgrounds"], #assetPanelBackgrounds').forEach((el) => el.remove());
       if (assetsSec && assetsSec.parentElement) assetsSec.remove();
@@ -2101,11 +2223,15 @@
       if (navbar && navbar.nextSibling) navbar.parentElement.insertBefore(stage, navbar.nextSibling);
       else document.body.insertBefore(stage, document.body.firstChild);
 
-      sectionMap.tools = toolsPage;
       sectionMap.templates = templatesPage;
       sectionMap.designs = designsPage;
+      sectionMap.editor = editorPage;
+      sectionMap.tools = toolsPage;
+      sectionMap.motion3d = motion3dPage;
 
       stageEl = stage;
+      initForDevProEditor();
+      syncEditorSlotIntoCenter();
       return stage;
     }
 
@@ -2115,30 +2241,30 @@
       });
     }
 
-    function goToSectionHorizontal(key) {
-      const stage = initHorizontalPages();
-      const targetSec = sectionMap[key];
-      if (!stage || !targetSec) {
-        setNavActive(key);
-        return;
-      }
+function goToSectionHorizontal(key) {
+  const stage = initHorizontalPages();
+  const targetSec = sectionMap[key];
+  if (!stage || !targetSec) {
+    setNavActive(key);
+    return;
+  }
 
-      setNavActive(key);
-      targetSec.scrollTop = 0;
+  if (key === "editor") {
+    initForDevProEditor();
+    syncEditorSlotIntoCenter();
+  }
 
-      requestAnimationFrame(() => {
-        const isRtl = document.documentElement.dir === "rtl";
-        const stageRect = stage.getBoundingClientRect();
-        const secRect = targetSec.getBoundingClientRect();
-        const delta = isRtl ? stageRect.right - secRect.right : secRect.left - stageRect.left;
+  setNavActive(key);
+  targetSec.scrollTop = 0;
 
-        stage.scrollTo({
-          top: 0,
-          left: stage.scrollLeft + (isRtl ? -delta : delta),
-          behavior: "smooth"
-        });
-      });
-    }
+  requestAnimationFrame(() => {
+    targetSec.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "start"
+    });
+  });
+}
 
     window.initForDevPages = initHorizontalPages;
     window.setForDevNavActive = setNavActive;
@@ -2176,6 +2302,7 @@
 
     if (secKey === "templates") renderTemplatesSection();
     else if (secKey === "designs") renderDesignsSection();
+    else if (secKey === "motion3d") render3DAnimationSection();
   });
 
   document.addEventListener("click", (e) => {
@@ -2194,6 +2321,7 @@
       if (inputEl) inputEl.value = "";
       if (secKey === "templates") renderTemplatesSection();
       else if (secKey === "designs") renderDesignsSection();
+      else if (secKey === "motion3d") render3DAnimationSection();
       return;
     }
 
@@ -2204,10 +2332,10 @@
 
       if (key === "editor") {
         openForDevEditor();
+        window.goToForDevSection?.("editor");
         return;
       }
 
-      closeForDevEditor();
       if (key === "tools") closeToolSeparatePage();
       window.goToForDevSection?.(key);
       return;
