@@ -116,7 +116,15 @@
       navEditor: "المحرر",
       navMotion3d: "3D & Motion",
       backToTools: "← رجوع إلى الأدوات",
-      jsonOnlyBtn: "إنشاء وتنزيل ملف JSON"
+      jsonOnlyBtn: "إنشاء وتنزيل ملف JSON",
+      edTitle: "محرر ForDev البرمجي",
+      edNewFile: "+ ملف",
+      edRun: "▶ تشغيل",
+      edCopy: "نسخ",
+      edDownload: "تنزيل",
+      edBack: "← رجوع إلى المحرر",
+      edPreviewTitle: "نتيجة التشغيل والمعاينة",
+      edEmpty: "لا يوجد ملف معروض حاليًا. اضغط «+ ملف» لإنشاء ملف جديد أو «إدراج» من القوالب والتصاميم و3D."
     },
     en: {
       subtitle: "Developer Conversion & Packaging Hub",
@@ -143,7 +151,15 @@
       navEditor: "Editor",
       navMotion3d: "3D & Motion",
       backToTools: "← Back to Tools",
-      jsonOnlyBtn: "Generate & Download JSON File"
+      jsonOnlyBtn: "Generate & Download JSON File",
+      edTitle: "ForDev Code Editor",
+      edNewFile: "+ File",
+      edRun: "▶ Run",
+      edCopy: "Copy",
+      edDownload: "Download",
+      edBack: "← Back to Editor",
+      edPreviewTitle: "Run & Preview Output",
+      edEmpty: "No file is open right now. Click «+ File» to create one or «Insert» from Templates, Designs, or 3D."
     }
   };
 
@@ -292,6 +308,7 @@
       centerMount.appendChild(slot);
     }
     if (slot) slot.classList.add("editor-slot-open");
+    applyEditorLanguage(state.uiLang);
     window.setForDevNavActive?.("editor");
   }
 
@@ -471,6 +488,36 @@
     const dict = I18N[lang] || I18N.ar;
     const btn = document.getElementById("fdJsonOnlyBtn");
     if (btn) btn.textContent = dict.jsonOnlyBtn;
+  }
+
+  function applyEditorLanguage(lang = state.uiLang) {
+    const dict = I18N[lang] || I18N.ar;
+    const slot = document.getElementById("fordevEditorSlot");
+    if (!slot) return;
+
+    const titleEl = slot.querySelector(".fd-pro-editor-title span");
+    if (titleEl) titleEl.textContent = dict.edTitle;
+
+    const newBtn = slot.querySelector("#fdEdNewFileBtn");
+    if (newBtn) newBtn.textContent = dict.edNewFile;
+
+    const runBtn = slot.querySelector("#fdEdRunBtn");
+    if (runBtn) runBtn.textContent = dict.edRun;
+
+    const copyBtnEl = slot.querySelector("#fdEdCopyBtn");
+    if (copyBtnEl) copyBtnEl.textContent = dict.edCopy;
+
+    const dlBtn = slot.querySelector("#fdEdDownloadBtn");
+    if (dlBtn) dlBtn.textContent = dict.edDownload;
+
+    const closePrevBtn = slot.querySelector("#fdEdClosePreviewBtn");
+    if (closePrevBtn) closePrevBtn.textContent = dict.edBack;
+
+    const prevTitle = slot.querySelector(".fd-preview-bar span");
+    if (prevTitle) prevTitle.textContent = dict.edPreviewTitle;
+
+    const emptyEl = slot.querySelector(".fd-empty-editor-state");
+    if (emptyEl) emptyEl.textContent = dict.edEmpty;
   }
 
   function syncHybridToolView() {
@@ -732,6 +779,7 @@
     });
 
     applyJsonOnlyLanguage(lang);
+    applyEditorLanguage(lang);
     refreshAllFooters();
     updateStats(sourceCodeEl.value, sourceStatsEl);
     updateStats(targetCodeEl.value, targetStatsEl);
@@ -959,38 +1007,47 @@
     renderWeb3Slot(0);
   }
 
+  // قصر المحرر على ملف القالب أو العنصر المحدد فقط بدون تراكم الملفات السابقة
   function insertAssetIntoEditor(snippet, label = "العنصر", fileName = "index.html") {
     if (!snippet) return;
     initForDevProEditor();
-    loadProEditorFiles();
 
     const targetFile = fileName || "index.html";
-    proEditorFiles[targetFile] = snippet;
+    proEditorFiles = { [targetFile]: snippet };
     proActiveFile = targetFile;
     saveProEditorFiles();
 
     renderProEditorTabs();
     mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
+    applyEditorLanguage(state.uiLang);
     openForDevEditor();
     window.goToForDevSection?.("editor");
-    showToast(`تم إدراج ${label} في المحرر (${proActiveFile})`);
+    showToast(
+      state.uiLang === "ar"
+        ? `تم فتح ${label} في المحرر (${proActiveFile})`
+        : `Opened ${label} in Editor (${proActiveFile})`
+    );
   }
 
   function runTemplateCodePreview(code, title = "معاينة القالب", ext = "html") {
     if (!code) return;
     initForDevProEditor();
-    loadProEditorFiles();
 
     const targetFile = getDefaultFileNameForExt(ext, code);
-    proEditorFiles[targetFile] = code;
+    proEditorFiles = { [targetFile]: code };
     proActiveFile = targetFile;
     saveProEditorFiles();
 
     renderProEditorTabs();
     mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
+    applyEditorLanguage(state.uiLang);
     openForDevEditor();
     openStandalonePreviewPage();
-    showToast(`تشغيل ${title} (${targetFile})`);
+    showToast(
+      state.uiLang === "ar"
+        ? `تشغيل ${title} (${targetFile})`
+        : `Running ${title} (${targetFile})`
+    );
   }
 
   function updateSectionCountBadge(sectionKey, count) {
@@ -1499,7 +1556,8 @@
     hostEl.innerHTML = "";
 
     if (!filename || !(filename in proEditorFiles)) {
-      hostEl.innerHTML = `<div class="fd-empty-editor-state">لا يوجد ملف معروض حاليًا. اضغط «+ ملف» لإنشاء ملف جديد أو «إدراج» من القوالب والتصاميم و3D.</div>`;
+      const dict = I18N[state.uiLang] || I18N.ar;
+      hostEl.innerHTML = `<div class="fd-empty-editor-state">${dict.edEmpty}</div>`;
       return;
     }
 
@@ -1973,18 +2031,19 @@
     slot.dataset.initialized = "1";
 
     loadProEditorFiles();
+    const dict = I18N[state.uiLang] || I18N.ar;
 
     slot.innerHTML = `
       <div class="fd-pro-editor-shell">
         <div class="fd-pro-editor-topbar">
           <div class="fd-pro-editor-title">
-            <span>ForDev Code Editor</span>
+            <span>${dict.edTitle}</span>
           </div>
           <div class="fd-pro-editor-actions">
-            <button type="button" id="fdEdNewFileBtn" title="ملف جديد">+ ملف</button>
-            <button type="button" id="fdEdRunBtn" class="primary">▶ تشغيل</button>
-            <button type="button" id="fdEdCopyBtn">نسخ</button>
-            <button type="button" id="fdEdDownloadBtn">تنزيل</button>
+            <button type="button" id="fdEdNewFileBtn" title="${dict.edNewFile}">${dict.edNewFile}</button>
+            <button type="button" id="fdEdRunBtn" class="primary">${dict.edRun}</button>
+            <button type="button" id="fdEdCopyBtn">${dict.edCopy}</button>
+            <button type="button" id="fdEdDownloadBtn">${dict.edDownload}</button>
           </div>
         </div>
 
@@ -1996,8 +2055,8 @@
 
         <div id="fdStandalonePreviewPage" class="fd-standalone-preview-page hidden">
           <div class="fd-preview-bar">
-            <span>نتيجة التشغيل والمعاينة</span>
-            <button type="button" id="fdEdClosePreviewBtn">← رجوع إلى المحرر</button>
+            <span>${dict.edPreviewTitle}</span>
+            <button type="button" id="fdEdClosePreviewBtn">${dict.edBack}</button>
           </div>
           <iframe id="fdStandalonePreviewFrame" sandbox="allow-scripts allow-modals"></iframe>
         </div>
@@ -2006,6 +2065,7 @@
 
     renderProEditorTabs();
     mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
+    applyEditorLanguage(state.uiLang);
 
     slot.querySelector("#fdProEditorTabs")?.addEventListener("click", (e) => {
       const tab = e.target.closest("[data-ed-file]");
@@ -2016,7 +2076,12 @@
     });
 
     slot.querySelector("#fdEdNewFileBtn")?.addEventListener("click", () => {
-      const name = prompt("أدخل اسم الملف الجديد (مثال: index.html أو main.py أو Main.java):", "index.html");
+      const name = prompt(
+        state.uiLang === "ar"
+          ? "أدخل اسم الملف الجديد (مثال: index.html أو main.py أو Main.java):"
+          : "Enter new file name (e.g. index.html, main.py, Main.java):",
+        "index.html"
+      );
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!(clean in proEditorFiles)) {
@@ -2041,7 +2106,7 @@
       const text = proEditorFiles[proActiveFile] || "";
       try {
         await navigator.clipboard.writeText(text);
-        showToast("تم نسخ كود " + proActiveFile);
+        showToast((I18N[state.uiLang]?.copied || "تم النسخ") + ": " + proActiveFile);
       } catch {
         showToast("تعذر النسخ");
       }
@@ -2051,7 +2116,7 @@
       if (!proActiveFile || !(proActiveFile in proEditorFiles)) return;
       const text = proEditorFiles[proActiveFile] || "";
       triggerFileDownload(proActiveFile, text, "text/plain;charset=utf-8");
-      showToast("تم تنزيل " + proActiveFile);
+      showToast((I18N[state.uiLang]?.downloaded || "تم التنزيل") + ": " + proActiveFile);
     });
   }
 
@@ -2203,7 +2268,6 @@
         "ابحث في عناصر 3D والأنيميشن (مكعب، حركة، بطاقة، انتقالات)..."
       );
 
-      // ترتيب الأقسام بحيث يتوسط المحرر (editor) المشهد وتكون باقي الأقسام بجانبه
       stage.appendChild(templatesPage);
       stage.appendChild(designsPage);
       stage.appendChild(editorPage);
@@ -2241,30 +2305,30 @@
       });
     }
 
-function goToSectionHorizontal(key) {
-  const stage = initHorizontalPages();
-  const targetSec = sectionMap[key];
-  if (!stage || !targetSec) {
-    setNavActive(key);
-    return;
-  }
+    function goToSectionHorizontal(key) {
+      const stage = initHorizontalPages();
+      const targetSec = sectionMap[key];
+      if (!stage || !targetSec) {
+        setNavActive(key);
+        return;
+      }
 
-  if (key === "editor") {
-    initForDevProEditor();
-    syncEditorSlotIntoCenter();
-  }
+      if (key === "editor") {
+        initForDevProEditor();
+        syncEditorSlotIntoCenter();
+      }
 
-  setNavActive(key);
-  targetSec.scrollTop = 0;
+      setNavActive(key);
+      targetSec.scrollTop = 0;
 
-  requestAnimationFrame(() => {
-    targetSec.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "start"
-    });
-  });
-}
+      requestAnimationFrame(() => {
+        targetSec.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+          inline: "start"
+        });
+      });
+    }
 
     window.initForDevPages = initHorizontalPages;
     window.setForDevNavActive = setNavActive;
