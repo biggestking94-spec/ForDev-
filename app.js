@@ -77,7 +77,6 @@
     designs: "",
     motion3d: ""
   };
-  let selectedTemplateLang = "ALL";
 
   let proEditorView = null;
   let proEditorFiles = {};
@@ -162,124 +161,6 @@
       edEmpty: "No file is open right now. Click «+ File» to create one or «Insert» from Templates, Designs, or 3D."
     }
   };
-
-  const LANG_META = {
-    ALL: {
-      label: "الكل",
-      color: "#38bdf8",
-      svg: `<path d="M4 6h16M4 12h16M4 18h16"/>`
-    },
-    html: {
-      label: "HTML",
-      color: "#f97316",
-      svg: `<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 5-4 14"/>`
-    },
-    python: {
-      label: "Python",
-      color: "#3b82f6",
-      svg: `<rect x="4" y="4" width="10" height="7" rx="2"/><rect x="10" y="13" width="10" height="7" rx="2"/><circle cx="7.5" cy="7.5" r="1"/><circle cx="16.5" cy="16.5" r="1"/>`
-    },
-    php: {
-      label: "PHP",
-      color: "#818cf8",
-      svg: `<ellipse cx="12" cy="12" rx="9" ry="5"/><path d="M9 11h2a1.5 1.5 0 0 1 0 3H9v-3z"/>`
-    },
-    java: {
-      label: "Java",
-      color: "#f59e0b",
-      svg: `<path d="M6 10h10v6a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-6z"/><path d="M16 12h2a2 2 0 0 1 0 4h-2"/><path d="M9 4c0 1.5 1 2 1 3.5M13 4c0 1.5 1 2 1 3.5"/>`
-    },
-    cpp: {
-      label: "C++",
-      color: "#0ea5e9",
-      svg: `<circle cx="10" cy="12" r="5"/><path d="M16 11h4M18 9v4"/>`
-    },
-    csharp: {
-      label: "C#",
-      color: "#a855f7",
-      svg: `<circle cx="9.5" cy="12" r="4.5"/><path d="M15 9v6M18 9v6M14 11h5M14 13h5"/>`
-    },
-    sql: {
-      label: "SQL",
-      color: "#eab308",
-      svg: `<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>`
-    },
-    typescript: {
-      label: "TypeScript",
-      color: "#2563eb",
-      svg: `<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10h6M10 10v7"/>`
-    },
-    go: {
-      label: "Go",
-      color: "#06b6d4",
-      svg: `<path d="M5 12h11"/><path d="m12 8 4 4-4 4"/><circle cx="7" cy="16" r="2"/>`
-    },
-    rust: {
-      label: "Rust",
-      color: "#ef4444",
-      svg: `<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>`
-    }
-  };
-
-  function getLangSvgBadge(langKey) {
-    const k = String(langKey || "html").toLowerCase();
-    const meta = LANG_META[k] || LANG_META.html;
-    return `
-      <span class="lang-svg-badge" style="--lang-color:${meta.color};">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          ${meta.svg}
-        </svg>
-        <span>${meta.label}</span>
-      </span>
-    `;
-  }
-
-  function detectTemplateLanguage(tpl) {
-    const rawLang = String(tpl.language || "").trim().toLowerCase();
-    if (rawLang && LANG_META[rawLang] && rawLang !== "all") return rawLang;
-
-    const cat = String(tpl.category || "").toLowerCase();
-    const ext = String(tpl.extension || "").toLowerCase();
-
-    if (ext === "py" || cat.includes("python")) return "python";
-    if (ext === "php" || cat.includes("php")) return "php";
-    if (ext === "java" || cat.includes("java")) return "java";
-    if (ext === "cpp" || ext === "cc" || ext === "cxx" || cat.includes("c++")) return "cpp";
-    if (ext === "cs" || cat.includes("c#") || cat.includes("csharp")) return "csharp";
-    if (ext === "sql" || cat.includes("sql")) return "sql";
-    if (ext === "ts" || cat.includes("typescript")) return "typescript";
-    if (ext === "go" || cat.includes("go")) return "go";
-    if (ext === "rs" || cat.includes("rust")) return "rust";
-    return "html";
-  }
-
-  function getDefaultFileNameForExt(ext = "html", code = "") {
-    const e = String(ext || "html").toLowerCase();
-    if (e === "java") {
-      const match = String(code || "").match(/public\s+class\s+([A-Za-z_][A-Za-z0-9_]*)/);
-      return `${match?.[1] || "Main"}.java`;
-    }
-    if (e === "py") return "main.py";
-    if (e === "php") return "index.php";
-    if (e === "cpp" || e === "cc" || e === "cxx") return "main.cpp";
-    if (e === "cs") return "Program.cs";
-    if (e === "sql") return "schema.sql";
-    if (e === "ts") return "index.ts";
-    if (e === "go") return "main.go";
-    if (e === "rs") return "main.rs";
-    if (e === "js") return "script.js";
-    if (e === "css") return "style.css";
-    return "index.html";
-  }
-
-  function canRunTemplateInBrowser(tpl, langKey, code) {
-    const supported = new Set([
-      "html", "python", "php", "java", "cpp", "csharp", "sql", "typescript", "go", "rust"
-    ]);
-    if (supported.has(langKey)) return true;
-    const ext = String(tpl.extension || "").toLowerCase();
-    return ext in RUNNER_LANG_MAP || ext === "html" || ext === "htm";
-  }
 
   let toastTimer = null;
 
@@ -1007,7 +888,6 @@
     renderWeb3Slot(0);
   }
 
-  // قصر المحرر على ملف القالب أو العنصر المحدد فقط بدون تراكم الملفات السابقة
   function insertAssetIntoEditor(snippet, label = "العنصر", fileName = "index.html") {
     if (!snippet) return;
     initForDevProEditor();
@@ -1017,6 +897,7 @@
     proActiveFile = targetFile;
     saveProEditorFiles();
 
+    closeStandalonePreviewPage();
     renderProEditorTabs();
     mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
     applyEditorLanguage(state.uiLang);
@@ -1029,24 +910,25 @@
     );
   }
 
-  function runTemplateCodePreview(code, title = "معاينة القالب", ext = "html") {
+  function runTemplateCodePreview(code, title = "قالب ويب", ext = "html") {
     if (!code) return;
     initForDevProEditor();
 
-    const targetFile = getDefaultFileNameForExt(ext, code);
+    const targetFile = "index.html";
     proEditorFiles = { [targetFile]: code };
     proActiveFile = targetFile;
     saveProEditorFiles();
 
+    closeStandalonePreviewPage();
     renderProEditorTabs();
     mountCodeEditorInstance(document.getElementById("fdProEditorHost"), proActiveFile);
     applyEditorLanguage(state.uiLang);
     openForDevEditor();
-    openStandalonePreviewPage();
+    window.goToForDevSection?.("editor");
     showToast(
       state.uiLang === "ar"
-        ? `تشغيل ${title} (${targetFile})`
-        : `Running ${title} (${targetFile})`
+        ? `تم تحميل ${title} في المحرر (${targetFile})`
+        : `Loaded ${title} in Editor (${targetFile})`
     );
   }
 
@@ -1059,7 +941,7 @@
     if (tpl.previewHtml && !String(tpl.previewHtml).includes("undefined")) {
       return tpl.previewHtml;
     }
-    const name = String(tpl.brandName || tpl.title || "قالب جاهز").trim();
+    const name = String(tpl.brandName || tpl.title || "قالب ويب").trim();
     const p = tpl.primaryColor || "#38bdf8";
     const s = tpl.secondaryColor || "#818cf8";
     const sections = Array.isArray(tpl.sections) ? tpl.sections : [];
@@ -1086,38 +968,7 @@
 
   function ensureTemplateLangFilterBar(templatesSec) {
     if (!templatesSec) return;
-    const box = templatesSec.querySelector(".design-assets-section");
-    if (!box || box.querySelector("#fdTplLangFilterBar")) return;
-
-    const bar = document.createElement("div");
-    bar.id = "fdTplLangFilterBar";
-    bar.className = "tpl-lang-filter-bar";
-
-    const langKeys = Object.keys(LANG_META);
-    bar.innerHTML = langKeys
-      .map((key) => {
-        const meta = LANG_META[key];
-        const activeCls = selectedTemplateLang === key ? "active" : "";
-        return `
-          <button type="button" class="tpl-lang-filter-btn ${activeCls}" data-tpl-lang="${key}" style="--lang-color:${meta.color};">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              ${meta.svg}
-            </svg>
-            <span>${meta.label}</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    const gridEl = box.querySelector(".asset-grid");
-    if (gridEl) box.insertBefore(bar, gridEl);
-    else box.appendChild(bar);
-  }
-
-  function syncTemplateLangFilterButtons() {
-    document.querySelectorAll("[data-tpl-lang]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tplLang === selectedTemplateLang);
-    });
+    templatesSec.querySelector("#fdTplLangFilterBar")?.remove();
   }
 
   function renderTemplatesSection() {
@@ -1126,51 +977,44 @@
     if (!gridEl) return;
 
     ensureTemplateLangFilterBar(templatesSec);
-    syncTemplateLangFilterButtons();
 
     const tplLib = window.ForDevTemplatesLibrary;
     const rawItems = tplLib ? tplLib.search(searchQueries.templates || "") : [];
 
-    const items = rawItems
-      .map((tpl) => {
-        const safeTitle = String(tpl.title || tpl.brandName || "قالب جاهز").trim();
-        const safeBrand = String(tpl.brandName || "").trim();
-        const safeCategory = String(tpl.category || "قالب").trim();
-        const safePrimary = tpl.primaryColor || "#38bdf8";
-        const safeSecondary = tpl.secondaryColor || "#818cf8";
-        const safeSections = Array.isArray(tpl.sections) ? tpl.sections : [];
-        const langKey = detectTemplateLanguage(tpl);
-        const safePreview = buildSafeTemplatePreview({
-          ...tpl,
-          title: safeTitle,
-          brandName: safeBrand || safeTitle,
-          primaryColor: safePrimary,
-          secondaryColor: safeSecondary,
-          sections: safeSections
-        });
-        const safeCode =
-          tpl.code && !String(tpl.code).includes("undefined")
-            ? tpl.code
-            : `<div class="template-box"><h3>${safeBrand || safeTitle}</h3></div>`;
-        const fileExt = tpl.extension || (langKey === "html" ? "html" : langKey === "python" ? "py" : "txt");
-        const runnable = canRunTemplateInBrowser(tpl, langKey, safeCode);
+    const items = rawItems.map((tpl) => {
+      const safeTitle = String(tpl.title || tpl.brandName || "قالب ويب").trim();
+      const safeBrand = String(tpl.brandName || "").trim();
+      const safeCategory = String(tpl.category || "قالب ويب").trim();
+      const safePrimary = tpl.primaryColor || "#38bdf8";
+      const safeSecondary = tpl.secondaryColor || "#818cf8";
+      const safeSections = Array.isArray(tpl.sections) ? tpl.sections : [];
+      const safePreview = buildSafeTemplatePreview({
+        ...tpl,
+        title: safeTitle,
+        brandName: safeBrand || safeTitle,
+        primaryColor: safePrimary,
+        secondaryColor: safeSecondary,
+        sections: safeSections
+      });
+      const safeCode =
+        tpl.code && !String(tpl.code).includes("undefined")
+          ? tpl.code
+          : `<div class="template-box"><h3>${safeBrand || safeTitle}</h3></div>`;
 
-        return {
-          ...tpl,
-          title: safeTitle,
-          brandName: safeBrand,
-          category: safeCategory,
-          primaryColor: safePrimary,
-          secondaryColor: safeSecondary,
-          sections: safeSections,
-          langKey,
-          fileExt,
-          runnable,
-          previewHtml: safePreview,
-          code: safeCode
-        };
-      })
-      .filter((tpl) => selectedTemplateLang === "ALL" || tpl.langKey === selectedTemplateLang);
+      return {
+        ...tpl,
+        title: safeTitle,
+        brandName: safeBrand,
+        category: safeCategory,
+        primaryColor: safePrimary,
+        secondaryColor: safeSecondary,
+        sections: safeSections,
+        fileExt: "html",
+        runnable: true,
+        previewHtml: safePreview,
+        code: safeCode
+      };
+    });
 
     updateSectionCountBadge("templates", items.length);
 
@@ -1182,24 +1026,18 @@
               .join("");
 
             const codeSnippet = tpl.code.split("\n").slice(0, 14).join("\n");
-            const highlightedSnippet = colorizeCodeText(codeSnippet, `template.${tpl.fileExt}`);
-            const runBtnHtml = tpl.runnable
-              ? `<button type="button" class="asset-run-btn" data-run-code="${encodeURIComponent(tpl.code)}" data-run-title="${tpl.title}" data-run-ext="${tpl.fileExt}" data-encoded="1">▶ تجربة الكود</button>`
-              : "";
-
-            const targetFileName = getDefaultFileNameForExt(tpl.fileExt, tpl.code);
+            const highlightedSnippet = colorizeCodeText(codeSnippet, "template.html");
 
             return `
           <div class="asset-card tpl-customizer-card" data-tpl-card="${tpl.id}">
             <div class="tpl-card-top">
-              ${getLangSvgBadge(tpl.langKey)}
               <span class="asset-meta">${tpl.category}</span>
             </div>
             <div class="asset-preview">${tpl.previewHtml}</div>
             <div class="asset-title">${tpl.title}</div>
 
             <div class="tpl-controls">
-              <input type="text" class="tpl-name-input" data-tpl-name="${tpl.id}" value="${tpl.brandName}" placeholder="اسم التطبيق أو الموقع" />
+              <input type="text" class="tpl-name-input" data-tpl-name="${tpl.id}" value="${tpl.brandName}" placeholder="اسم الموقع أو صفحة الويب" />
               <div class="tpl-colors-row">
                 <label>أساسي <input type="color" data-tpl-pcolor="${tpl.id}" value="${tpl.primaryColor}" /></label>
                 <label>ثانوي <input type="color" data-tpl-scolor="${tpl.id}" value="${tpl.secondaryColor}" /></label>
@@ -1212,16 +1050,16 @@
             </div>
 
             <div class="asset-actions">
-              ${runBtnHtml}
+              <button type="button" class="asset-run-btn" data-run-code="${encodeURIComponent(tpl.code)}" data-run-title="${tpl.title}" data-run-ext="html" data-encoded="1">▶ فتح في المحرر</button>
               <button type="button" class="asset-copy-btn" data-copy="${encodeURIComponent(tpl.code)}" data-encoded="1">نسخ الكود</button>
-              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(tpl.code)}" data-label="${tpl.title}" data-file="${targetFileName}" data-encoded="1">إدراج</button>
-              <button type="button" class="asset-download-html-btn" data-download-html="${encodeURIComponent(tpl.code)}" data-filename="${tpl.id || "template"}.${tpl.fileExt}" data-encoded="1">تنزيل</button>
+              <button type="button" class="asset-insert-btn" data-insert="${encodeURIComponent(tpl.code)}" data-label="${tpl.title}" data-file="index.html" data-encoded="1">إدراج</button>
+              <button type="button" class="asset-download-html-btn" data-download-html="${encodeURIComponent(tpl.code)}" data-filename="${tpl.id || "template"}.html" data-encoded="1">تنزيل HTML</button>
             </div>
           </div>
         `;
           })
           .join("")
-      : `<p class="empty-search-msg">لا توجد قوالب مطابقة للغة أو البحث.</p>`;
+      : `<p class="empty-search-msg">لا توجد قوالب مطابقة للبحث.</p>`;
 
     gridEl.querySelectorAll('[data-encoded="1"]').forEach((btn) => {
       if (btn.dataset.copy) btn.dataset.copy = decodeURIComponent(btn.dataset.copy);
@@ -1235,8 +1073,8 @@
       btn.addEventListener("click", () => {
         runTemplateCodePreview(
           btn.dataset.runCode || "",
-          btn.dataset.runTitle || "معاينة القالب",
-          btn.dataset.runExt || "html"
+          btn.dataset.runTitle || "قالب ويب",
+          "html"
         );
       });
     });
@@ -1268,7 +1106,7 @@
         const htmlContent = btn.dataset.downloadHtml || "";
         const fname = btn.dataset.filename || "template.html";
         if (!htmlContent) return;
-        triggerFileDownload(fname, htmlContent, "text/plain;charset=utf-8");
+        triggerFileDownload(fname, htmlContent, "text/html;charset=utf-8");
         showToast(I18N[state.uiLang]?.downloaded || "تم تنزيل الملف بنجاح");
       });
     });
@@ -1643,16 +1481,35 @@
       return htmlCode;
     }
 
+    const bodyContent = htmlCode || activeCode || "";
+
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>${cssCode}</style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      line-height: 1.6;
+    }
+    ${cssCode}
+  </style>
 </head>
 <body>
-  ${htmlCode || activeCode}
-  <script>${jsCode}<\/script>
+  ${bodyContent}
+  <script>
+    try {
+      ${jsCode}
+    } catch (e) {
+      console.error(e);
+    }
+  <\/script>
 </body>
 </html>`;
   }
@@ -2078,8 +1935,8 @@
     slot.querySelector("#fdEdNewFileBtn")?.addEventListener("click", () => {
       const name = prompt(
         state.uiLang === "ar"
-          ? "أدخل اسم الملف الجديد (مثال: index.html أو main.py أو Main.java):"
-          : "Enter new file name (e.g. index.html, main.py, Main.java):",
+          ? "أدخل اسم الملف الجديد (مثال: index.html أو style.css أو script.js):"
+          : "Enter new file name (e.g. index.html, style.css, script.js):",
         "index.html"
       );
       if (!name || !name.trim()) return;
@@ -2234,8 +2091,8 @@
 
       const templatesPage = createCustomSection(
         "templates",
-        "القوالب الجاهزة والقابلة للتخصيص",
-        "ابحث في القوالب (بورتفوليو، متجر، جوال، تطبيق، بايثون)..."
+        "قوالب الويب الجاهزة والقابلة للتخصيص",
+        "ابحث في قوالب الويب (بورتفوليو، متجر، تعليم، لوحة تحكم)..."
       );
       ensureTemplateLangFilterBar(templatesPage);
 
@@ -2370,13 +2227,6 @@
   });
 
   document.addEventListener("click", (e) => {
-    const langFilterBtn = e.target.closest("[data-tpl-lang]");
-    if (langFilterBtn) {
-      selectedTemplateLang = langFilterBtn.dataset.tplLang || "ALL";
-      renderTemplatesSection();
-      return;
-    }
-
     const clearSearchBtn = e.target.closest("[data-clear-search]");
     if (clearSearchBtn) {
       const secKey = clearSearchBtn.dataset.clearSearch;
