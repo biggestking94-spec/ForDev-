@@ -1,1089 +1,1518 @@
 (() => {
+  "use strict";
+
   const STORAGE_KEY = "fordev_templates_clean_v1";
 
-  const escapeHtml = (value = "") =>
-    String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  // ==========================================
+  // 1. صور القوالب
+  // يمكنك تغيير أي رابط بصورة أخرى
+  // ==========================================
 
-  const sanitizeColor = (color, fallback) => {
-    const str = String(color || "").trim();
-    return /^#[0-9a-fA-F]{3,8}$|^rgba?\([^)]+\)$|^hsla?\([^)]+\)$|^[a-zA-Z-]+$/.test(str)
-      ? str
-      : fallback;
+  const IMAGES = {
+    portfolio: [
+      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    shop: [
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    business: [
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    restaurant: [
+      "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=1000&auto=format&fit=crop&q=90",
+      "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    education: [
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    agency: [
+      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    blog: [
+      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    medical: [
+      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    realestate: [
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900&auto=format&fit=crop&q=85"
+    ],
+
+    landing: [
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&auto=format&fit=crop&q=85"
+    ]
   };
 
-  const INITIAL_TEMPLATES = [
+  // ==========================================
+  // 2. بيانات المواقع العشرة
+  // ==========================================
+
+  const SITE_DATA = [
+
     {
       id: "portfolio-full",
-      title: "موقع بورتفوليو شخصي كامل",
-      category: "Portfolio Website",
-      extension: "html",
-      targetSlot: 0,
-      brandName: "DOTKING Portfolio",
-      primaryColor: "#38bdf8",
-      secondaryColor: "#818cf8",
-      sections: ["تطوير مواقع الويب", "تطبيقات الهواتف", "تصميم واجهات UI/UX"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#080d1a;color:#f8fafc;font-family:system-ui}
-header{padding:20px 8%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263149}
-header a{color:var(--p);text-decoration:none}
-.hero{text-align:center;padding:90px 8%}
-.hero h1{font-size:clamp(30px,5vw,55px);background:linear-gradient(90deg,var(--p),var(--s));background-clip:text;color:transparent}
-.hero p{color:#94a3b8;line-height:2}
-.btn{display:inline-block;padding:12px 25px;background:var(--p);color:#07111e;text-decoration:none;border-radius:10px;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:30px 8% 70px}
-.card{background:#111b30;padding:25px;border-radius:16px;border:1px solid #263149}
-.card h3{color:var(--p)}
-.card p{color:#94a3b8}
-</style>
-</head>
-<body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<a href="#services">الأعمال</a>
-</header>
-<section class="hero">
-<h1>مرحباً، أنا مطور ومصمم رقمي</h1>
-<p>أحول الأفكار إلى مشاريع رقمية إبداعية تجمع بين التصميم والأداء.</p>
-<a href="#services" class="btn">استكشف أعمالي</a>
-</section>
-<section id="services" class="grid">
-${items.map((it) => `<article class="card"><h3>${escapeHtml(it)}</h3><p>تنفيذ احترافي بأحدث التقنيات.</p></article>`).join("")}
-</section>
-</body>
-</html>`
+      title: "موقع بورتفوليو شخصي احترافي",
+      category: "Portfolio",
+      brand: "أحمد المصمم",
+      badge: "مصمم ومطور واجهات",
+      headline: "أحوّل الأفكار إلى تجارب رقمية مميزة",
+      description: "أعمل على تصميم وتطوير مواقع عصرية تجمع بين الجمال وسهولة الاستخدام والأداء.",
+      button: "شاهد أعمالي",
+      sectionTitle: "أحدث أعمالي",
+      sectionDesc: "مجموعة من المشاريع التي نفذتها مؤخراً.",
+      aboutTitle: "أهلاً بك في معرض أعمالي",
+      aboutText: "أؤمن أن التصميم الجيد ليس مجرد ألوان جميلة، بل تجربة متكاملة تساعد المستخدم على الوصول إلى هدفه بسهولة.",
+      accent: "#38bdf8",
+      images: IMAGES.portfolio,
+      cards: [
+        ["تصميم واجهات", "واجهات عصرية ومتجاوبة مع جميع الأجهزة.", "01"],
+        ["تطوير المواقع", "تحويل التصاميم إلى مواقع سريعة وعملية.", "02"],
+        ["تجربة المستخدم", "تحسين تجربة الاستخدام والتنقل داخل الموقع.", "03"]
+      ],
+      stats: [["25+", "مشروع"], ["4", "سنوات خبرة"], ["18", "عميل"]]
     },
 
     {
       id: "ecommerce-full",
-      title: "متجر إلكتروني متكامل",
-      category: "E-commerce Website",
-      extension: "html",
-      targetSlot: 1,
-      brandName: "Nova Store",
-      primaryColor: "#f59e0b",
-      secondaryColor: "#fb7185",
-      sections: ["الإلكترونيات", "الأزياء", "الإكسسوارات"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#101018;color:white;font-family:system-ui}
-header{padding:20px 8%;display:flex;justify-content:space-between;align-items:center;background:#191925}
-header strong{color:var(--p)}
-.hero{text-align:center;padding:75px 8%;background:linear-gradient(135deg,#252536,#151522)}
-.hero h1{font-size:45px}
-.hero p{color:#bbb;line-height:2}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:35px 8%}
-.card{background:#20202e;border-radius:15px;padding:22px;text-align:center}
-.card h3{color:var(--p)}
-.card p{color:#aaa}
-.btn{background:var(--p);border:0;padding:12px 20px;border-radius:9px;font-weight:bold;cursor:pointer}
-.product{background:linear-gradient(135deg,var(--p),var(--s));height:110px;border-radius:12px;margin-bottom:15px}
-</style>
-</head>
-<body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<span>🛒 السلة: <b id="cart">0</b></span>
-</header>
-<section class="hero">
-<h1>مرحباً بك في ${escapeHtml(appName)}</h1>
-<p>اكتشف منتجاتنا واستمتع بتجربة تسوق مميزة.</p>
-</section>
-<section class="grid">
-${items.map((it) => `<article class="card"><div class="product"></div><h3>${escapeHtml(it)}</h3><p>منتجات مختارة بجودة عالية.</p><button class="btn add" type="button">أضف للسلة</button></article>`).join("")}
-</section>
-<script>
-let count = 0;
-document.querySelectorAll(".add").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.getElementById("cart").textContent = ++count;
-  });
-});
-</script>
-</body>
-</html>`
+      title: "متجر إلكتروني عصري",
+      category: "E-Commerce",
+      brand: "NOVA STORE",
+      badge: "مجموعة المنتجات الجديدة",
+      headline: "اكتشف أسلوبك الخاص",
+      description: "تسوّق أحدث المنتجات المختارة بعناية، واستمتع بتجربة تسوق سهلة وأنيقة.",
+      button: "تصفح المنتجات",
+      sectionTitle: "منتجات مختارة",
+      sectionDesc: "اكتشف مجموعتنا المميزة لهذا الموسم.",
+      aboutTitle: "تجربة تسوق مختلفة",
+      aboutText: "متجر تجريبي قابل للتخصيص، يمكنك تغيير المنتجات والأسعار والصور وربطه لاحقاً بنظام دفع حقيقي.",
+      accent: "#a78bfa",
+      images: IMAGES.shop,
+      cards: [
+        ["حذاء رياضي", "تصميم مريح ومناسب للاستخدام اليومي.", "39$"],
+        ["ساعة أنيقة", "ساعة بتصميم بسيط وعصري.", "59$"],
+        ["حقيبة عصرية", "حقيبة عملية بتفاصيل أنيقة.", "45$"]
+      ],
+      stats: [["120+", "منتج"], ["24/7", "دعم"], ["100%", "تجربة سهلة"]]
     },
 
     {
       id: "business-full",
-      title: "موقع شركة تقنية",
-      category: "Business Website",
-      extension: "html",
-      targetSlot: 2,
-      brandName: "Nexora Business",
-      primaryColor: "#38bdf8",
-      secondaryColor: "#34d399",
-      sections: ["تطوير البرمجيات", "الاستشارات التقنية", "حلول الأعمال"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#080e19;color:white;font-family:system-ui}
-header{padding:22px 8%;display:flex;justify-content:space-between;border-bottom:1px solid #263149}
-header strong{color:var(--p)}
-.hero{padding:100px 8%;background:linear-gradient(120deg,#101d30,#080e19)}
-.hero h1{font-size:clamp(30px,5vw,55px)}
-.hero p{color:#a1a1aa;line-height:2;max-width:650px}
-.btn{display:inline-block;background:var(--p);color:#07111e;padding:12px 24px;border-radius:9px;text-decoration:none;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:50px 8%}
-.card{padding:25px;background:#121e30;border-radius:15px;border-bottom:3px solid var(--p)}
-.card h3{color:var(--p)}
-.card p{color:#aaa;line-height:1.8}
-.stats{display:flex;justify-content:space-around;padding:45px 8%;background:#111b2c;text-align:center}
-.stats h2{color:var(--p)}
-</style>
-</head>
-<body>
-<header><strong>${escapeHtml(appName)}</strong><span>شركة المستقبل</span></header>
-<section class="hero">
-<h1>نبني حلولاً تصنع المستقبل</h1>
-<p>نقدم خدمات تقنية متطورة تساعد الشركات على النمو والابتكار وتحقيق أهدافها.</p>
-<a href="#services" class="btn">اكتشف خدماتنا</a>
-</section>
-<section id="services" class="grid">
-${items.map((it) => `<article class="card"><h3>${escapeHtml(it)}</h3><p>حلول احترافية مصممة لتلبية احتياجات عملائنا.</p></article>`).join("")}
-</section>
-<section class="stats">
-<div><h2>250+</h2>مشروع</div>
-<div><h2>100+</h2>عميل</div>
-<div><h2>10+</h2>سنوات خبرة</div>
-</section>
-</body>
-</html>`
+      title: "موقع شركة احترافي",
+      category: "Business",
+      brand: "NEXT BUSINESS",
+      badge: "حلول أعمال متكاملة",
+      headline: "نساعد أعمالك على النمو",
+      description: "نقدم حلولاً عملية تساعد الشركات على تطوير أعمالها وتحقيق أهدافها.",
+      button: "اكتشف خدماتنا",
+      sectionTitle: "خدماتنا",
+      sectionDesc: "حلول مصممة لتناسب احتياجات مشروعك.",
+      aboutTitle: "شريكك في النجاح",
+      aboutText: "نعمل على تقديم حلول احترافية تجمع بين التخطيط والتنفيذ والتطوير المستمر.",
+      accent: "#34d399",
+      images: IMAGES.business,
+      cards: [
+        ["استشارات الأعمال", "نساعدك على اتخاذ قرارات أكثر وضوحاً.", "01"],
+        ["إدارة المشاريع", "تنظيم مراحل العمل ومتابعة الإنجاز.", "02"],
+        ["التطوير الرقمي", "حلول رقمية تدعم نمو نشاطك التجاري.", "03"]
+      ],
+      stats: [["80+", "مشروع"], ["35", "شريك"], ["8", "سنوات خبرة"]]
     },
 
     {
       id: "restaurant-full",
-      title: "موقع مطعم ومقهى",
-      category: "Restaurant Website",
-      extension: "html",
-      targetSlot: 3,
-      brandName: "Taste House",
-      primaryColor: "#fbbf24",
-      secondaryColor: "#f97316",
-      sections: ["المأكولات الرئيسية", "المشروبات", "الحلويات"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#17110d;color:white;font-family:system-ui}
-header{padding:22px 8%;display:flex;justify-content:space-between;background:#241810}
-header strong{color:var(--p)}
-.hero{text-align:center;padding:100px 8%;background:linear-gradient(135deg,#382316,#17110d)}
-.hero h1{font-size:clamp(32px,5vw,55px);color:var(--p)}
-.hero p{color:#d6c4b5;line-height:2}
-.btn{display:inline-block;background:var(--p);color:#241810;padding:12px 24px;border-radius:9px;text-decoration:none;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:45px 8%}
-.card{background:#291d16;border-radius:15px;padding:25px;border:1px solid #493326}
-.card h3{color:var(--p)}
-.card p{color:#c5b5a8}
-</style>
-</head>
-<body>
-<header><strong>${escapeHtml(appName)}</strong><span>أهلاً وسهلاً بكم</span></header>
-<section class="hero">
-<h1>نكهات تجمعنا</h1>
-<p>استمتع بأشهى الأطباق والمشروبات المحضرة بعناية.</p>
-<a href="#menu" class="btn">اكتشف القائمة</a>
-</section>
-<section id="menu" class="grid">
-${items.map((it, i) => `<article class="card"><h3>${escapeHtml(it)}</h3><p>أطباق طازجة ومذاق مميز.</p><strong>${8 + i * 3}$</strong></article>`).join("")}
-</section>
-</body>
-</html>`
+      title: "موقع مطعم مع صور أطباق متحركة",
+      category: "Restaurant",
+      brand: "TASTE HOUSE",
+      badge: "نكهات تستحق التجربة",
+      headline: "كل طبق له حكاية",
+      description: "اكتشف قائمة طعامنا واستمتع بأطباق محضّرة بعناية ومكونات مختارة.",
+      button: "استكشف القائمة",
+      sectionTitle: "قائمة الطعام",
+      sectionDesc: "أطباقنا المميزة التي نحب تقديمها لك.",
+      aboutTitle: "الطعم يبدأ من التفاصيل",
+      aboutText: "نختار المكونات بعناية ونقدم أطباقاً تجمع بين المذاق الرائع وطريقة التقديم الجميلة.",
+      accent: "#f59e0b",
+      images: IMAGES.restaurant,
+      spinImage: true,
+      cards: [
+        ["طبق السلطة الطازجة", "مكونات طازجة مع صلصة خاصة.", "8$"],
+        ["بيتزا إيطالية", "عجينة مخبوزة مع الجبن والمكونات الطازجة.", "12$"],
+        ["طبق صحي", "وجبة متوازنة بمكونات طبيعية.", "10$"]
+      ],
+      stats: [["15+", "طبق مميز"], ["4.9", "تقييم العملاء"], ["7", "أيام العمل"]]
     },
 
     {
       id: "education-full",
-      title: "موقع تعليمي ودورات",
-      category: "Education Website",
-      extension: "html",
-      targetSlot: 4,
-      brandName: "LearnHub",
-      primaryColor: "#a78bfa",
-      secondaryColor: "#38bdf8",
-      sections: ["البرمجة", "التصميم", "التسويق الرقمي"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:system-ui}
-header{padding:20px 8%;display:flex;justify-content:space-between;border-bottom:1px solid #29334b}
-header strong{color:var(--p)}
-.hero{padding:90px 8%;background:linear-gradient(120deg,#25204a,#0b1020)}
-.hero h1{font-size:clamp(30px,5vw,55px)}
-.hero p{color:#bbb;line-height:2}
-.btn{display:inline-block;padding:12px 23px;background:var(--p);color:#111827;border-radius:9px;text-decoration:none;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:45px 8%}
-.card{background:#171d34;border:1px solid #303b59;padding:25px;border-radius:15px}
-.card h3{color:var(--p)}
-.card p{color:#aaa;line-height:1.8}
-</style>
-</head>
-<body>
-<header><strong>${escapeHtml(appName)}</strong><span>منصة التعلم والتطوير</span></header>
-<section class="hero">
-<h1>تعلم مهارات تصنع مستقبلك</h1>
-<p>اكتسب المعرفة والمهارات من خلال دورات تعليمية منظمة وعملية.</p>
-<a href="#courses" class="btn">استكشف الدورات</a>
-</section>
-<section id="courses" class="grid">
-${items.map((it) => `<article class="card"><h3>${escapeHtml(it)}</h3><p>تعلم هذا المجال من خلال محتوى عملي ودروس منظمة.</p><a href="#courses" class="btn">عرض الدورة</a></article>`).join("")}
-</section>
-</body>
-</html>`
+      title: "منصة تعليمية حديثة",
+      category: "Education",
+      brand: "LEARN ACADEMY",
+      badge: "ابدأ رحلة التعلم",
+      headline: "تعلم مهارة جديدة كل يوم",
+      description: "اكتشف الدورات التعليمية وطور مهاراتك من خلال محتوى منظم وتجربة تعلم مرنة.",
+      button: "استكشف الدورات",
+      sectionTitle: "المسارات التعليمية",
+      sectionDesc: "اختر المجال الذي تريد تطوير مهاراتك فيه.",
+      aboutTitle: "التعلم يفتح لك آفاقاً جديدة",
+      aboutText: "نوفر تجربة تعليمية منظمة تساعد المتعلمين على اكتساب المعرفة والتقدم خطوة بخطوة.",
+      accent: "#60a5fa",
+      images: IMAGES.education,
+      cards: [
+        ["تطوير الويب", "تعلم HTML وCSS وJavaScript.", "12 درساً"],
+        ["البرمجة", "ابدأ بتعلم أساسيات البرمجة والتفكير المنطقي.", "18 درساً"],
+        ["التصميم", "تعرف على مبادئ التصميم وتجربة المستخدم.", "10 دروس"]
+      ],
+      stats: [["50+", "دورة"], ["2K+", "متعلم"], ["20+", "مدرب"]]
     },
 
     {
       id: "agency-full",
-      title: "موقع وكالة تصميم وإبداع",
+      title: "موقع وكالة إبداعية",
       category: "Creative Agency",
-      extension: "html",
-      targetSlot: 5,
-      brandName: "Pixel Studio",
-      primaryColor: "#e879f9",
-      secondaryColor: "#818cf8",
-      sections: ["الهوية البصرية", "تصميم المواقع", "إدارة المحتوى"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#100d19;color:#fff;font-family:system-ui}
-header{padding:22px 8%;display:flex;justify-content:space-between;border-bottom:1px solid #30253c}
-header strong{color:var(--p)}
-.hero{text-align:center;padding:100px 8%;background:radial-gradient(circle,#35203f,#100d19 70%)}
-.hero h1{font-size:clamp(32px,5vw,60px);background:linear-gradient(90deg,var(--p),var(--s));background-clip:text;color:transparent}
-.hero p{color:#bbb;line-height:2}
-.btn{display:inline-block;padding:12px 25px;background:var(--p);color:#170d20;text-decoration:none;border-radius:10px;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:50px 8%}
-.card{padding:25px;background:#20192b;border-radius:17px;border:1px solid #392a48;transition:.3s}
-.card:hover{transform:translateY(-7px);border-color:var(--p)}
-.card h3{color:var(--p)}
-.card p{color:#aaa;line-height:1.8}
-.number{font-size:35px;color:var(--s);font-weight:bold}
-</style>
-</head>
-<body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<span>Creative Studio</span>
-</header>
-<section class="hero">
-<div class="number">CREATIVE AGENCY</div>
-<h1>نصنع أفكاراً خارج المألوف</h1>
-<p>نحول رؤيتك إلى تجارب بصرية ورقمية مميزة.</p>
-<a href="#services" class="btn">اكتشف خدماتنا</a>
-</section>
-<section id="services" class="grid">
-${items.map((it, i) => `<article class="card"><div class="number">0${i + 1}</div><h3>${escapeHtml(it)}</h3><p>حلول إبداعية تساعد علامتك التجارية على التميز.</p></article>`).join("")}
-</section>
-</body>
-</html>`
+      brand: "CREATIVE LAB",
+      badge: "نصنع الأفكار",
+      headline: "إبداع يحوّل رؤيتك إلى واقع",
+      description: "نصمم تجارب رقمية وهوية بصرية تساعد علامتك التجارية على التميز.",
+      button: "اكتشف أعمالنا",
+      sectionTitle: "ماذا نقدم؟",
+      sectionDesc: "مجموعة من الخدمات الإبداعية المتكاملة.",
+      aboutTitle: "نؤمن بقوة الأفكار",
+      aboutText: "نجمع بين الإبداع والتقنية لنقدم حلولاً بصرية ورقمية تترك انطباعاً واضحاً.",
+      accent: "#f472b6",
+      images: IMAGES.agency,
+      cards: [
+        ["الهوية البصرية", "تصميم هوية تعكس شخصية علامتك التجارية.", "01"],
+        ["تصميم المواقع", "تجارب رقمية جميلة وسهلة الاستخدام.", "02"],
+        ["التسويق الإبداعي", "أفكار تساعد على إيصال رسالتك.", "03"]
+      ],
+      stats: [["40+", "مشروع إبداعي"], ["12", "عضو فريق"], ["6", "سنوات خبرة"]]
     },
 
     {
       id: "blog-full",
-      title: "موقع أخبار ومقالات",
-      category: "Blog / News Website",
-      extension: "html",
-      targetSlot: 6,
-      brandName: "Daily Insight",
-      primaryColor: "#2dd4bf",
-      secondaryColor: "#60a5fa",
-      sections: ["التقنية", "الأعمال", "الثقافة"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:system-ui}
-header{padding:20px 8%;display:flex;justify-content:space-between;background:#151f32}
-header strong{color:var(--p)}
-.hero{padding:75px 8%;background:linear-gradient(120deg,#163d46,#0b1220)}
-.hero h1{font-size:clamp(30px,5vw,50px)}
-.hero p{color:#bbb;line-height:2}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding:45px 8%}
-.card{background:#172337;border-radius:15px;overflow:hidden;border:1px solid #26364c}
-.art{height:140px;background:linear-gradient(135deg,var(--p),var(--s));display:grid;place-items:center;font-size:35px;color:#08131e;font-weight:bold}
-.content{padding:22px}
-.content small{color:var(--p)}
-.content h3{margin:10px 0}
-.content p{color:#aaa;line-height:1.8}
-.btn{display:inline-block;padding:10px 18px;background:var(--p);color:#07111e;text-decoration:none;border-radius:8px;font-weight:bold}
-.newsletter{padding:45px 8%;text-align:center;background:#151f32}
-input{padding:12px;border-radius:8px;border:1px solid #39475c;background:#0b1220;color:white;max-width:300px}
-</style>
-</head>
-<body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<span>آخر الأخبار والمقالات</span>
-</header>
-<section class="hero">
-<h1>أفكار جديدة ومعرفة متجددة</h1>
-<p>تابع أحدث المقالات والأخبار واكتشف موضوعات تستحق القراءة.</p>
-</section>
-<section class="grid">
-${items.map((it, i) => `<article class="card"><div class="art">0${i + 1}</div><div class="content"><small>قسم المقالات</small><h3>${escapeHtml(it)}</h3><p>اكتشف أحدث المعلومات والأفكار في هذا المجال.</p><a href="#contact" class="btn">اقرأ المزيد</a></div></article>`).join("")}
-</section>
-<section class="newsletter" id="contact">
-<h2>اشترك في نشرتنا البريدية</h2>
-<p>احصل على آخر المقالات والتحديثات.</p>
-<form id="subscribe">
-<input type="email" placeholder="البريد الإلكتروني" required>
-<button class="btn" type="submit">اشتراك</button>
-</form>
-<p id="message"></p>
-</section>
-<script>
-document.getElementById("subscribe").addEventListener("submit", function (e) {
-  e.preventDefault();
-  document.getElementById("message").textContent = "تم تسجيل اشتراكك تجريبياً بنجاح.";
-  this.reset();
-});
-</script>
-</body>
-</html>`
+      title: "مدونة ومجلة إلكترونية",
+      category: "Blog",
+      brand: "THE DAILY",
+      badge: "أفكار تستحق القراءة",
+      headline: "اكتشف عالماً من المعرفة",
+      description: "مقالات وأفكار وتجارب متنوعة في التقنية والتصميم والإبداع.",
+      button: "اقرأ المقالات",
+      sectionTitle: "أحدث المقالات",
+      sectionDesc: "مجموعة من الموضوعات المختارة لك.",
+      aboutTitle: "الكلمة تصنع فرقاً",
+      aboutText: "مساحة لمشاركة المعرفة والأفكار والتجارب بطريقة واضحة وممتعة.",
+      accent: "#fb923c",
+      images: IMAGES.blog,
+      cards: [
+        ["كيف تبدأ في البرمجة؟", "خطوات عملية تساعدك على دخول عالم البرمجة.", "5 دقائق"],
+        ["قوة التصميم البسيط", "لماذا تنجح التصاميم الواضحة والبسيطة؟", "4 دقائق"],
+        ["الإبداع والتطوير", "كيف تحول الفكرة الصغيرة إلى مشروع؟", "7 دقائق"]
+      ],
+      stats: [["120+", "مقال"], ["15K", "قارئ"], ["8", "تصنيفات"]]
     },
 
     {
       id: "medical-full",
       title: "موقع عيادة طبية",
-      category: "Medical Website",
-      extension: "html",
-      targetSlot: 7,
-      brandName: "Care Clinic",
-      primaryColor: "#2dd4bf",
-      secondaryColor: "#60a5fa",
-      sections: ["الطب العام", "طب الأسنان", "التحاليل الطبية"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#f5fbfc;color:#173047;font-family:system-ui}
-header{padding:22px 8%;display:flex;justify-content:space-between;align-items:center;background:white;border-bottom:1px solid #e1eeee}
-header strong{color:var(--p)}
-.hero{padding:85px 8%;background:linear-gradient(120deg,#d9f7f3,#eef8ff)}
-.hero h1{font-size:clamp(30px,5vw,52px);color:#16435a}
-.hero p{color:#547080;line-height:2;max-width:650px}
-.btn{display:inline-block;padding:12px 24px;background:var(--p);color:#062e32;text-decoration:none;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:45px 8%}
-.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 25px #183b4c0c;border:1px solid #e2eeee}
-.card h3{color:#168c85}
-.card p{color:#718795;line-height:1.8}
-.info{padding:45px 8%;text-align:center;background:#e5f7f5}
-.info h2{color:#168c85}
-</style>
-</head>
-<body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<span>رعاية صحية موثوقة</span>
-</header>
-<section class="hero">
-<h1>صحتك أولويتنا</h1>
-<p>نقدم خدمات صحية متخصصة في بيئة مريحة، مع الاهتمام بجودة الرعاية وراحة المراجعين.</p>
-<a href="#appointment" class="btn">احجز موعداً</a>
-</section>
-<section class="grid">
-${items.map((it) => `<article class="card"><h3>${escapeHtml(it)}</h3><p>خدمات متخصصة واهتمام بجودة الرعاية الصحية.</p></article>`).join("")}
-</section>
-<section class="info" id="appointment">
-<h2>طلب حجز موعد</h2>
-<p>أدخل بياناتك وسنتواصل معك لتأكيد الموعد.</p>
-<form id="booking">
-<input required placeholder="الاسم" style="padding:12px;border:1px solid #ccc;border-radius:8px">
-<input required type="tel" placeholder="رقم الهاتف" style="padding:12px;border:1px solid #ccc;border-radius:8px">
-<button class="btn" type="submit">إرسال الطلب</button>
-</form>
-<p id="message"></p>
-</section>
-<script>
-document.getElementById("booking").addEventListener("submit", function (e) {
-  e.preventDefault();
-  document.getElementById("message").textContent = "تم استلام طلبك تجريبياً. يرجى التواصل مع العيادة لتأكيد الموعد.";
-  this.reset();
-});
-</script>
-</body>
-</html>`
+      category: "Medical",
+      brand: "CARE CLINIC",
+      badge: "رعايتك أولويتنا",
+      headline: "صحتك تستحق الأفضل",
+      description: "تعرف على خدمات العيادة والفريق الطبي ومعلومات التواصل.",
+      button: "تعرف على خدماتنا",
+      sectionTitle: "خدماتنا الطبية",
+      sectionDesc: "مجموعة من الخدمات المصممة للاهتمام بصحتك.",
+      aboutTitle: "رعاية واهتمام",
+      aboutText: "نقدم نموذجاً تعريفياً لعيادة طبية يمكن تخصيصه وإضافة بيانات الأطباء ومواعيد العمل إليه.",
+      accent: "#2dd4bf",
+      images: IMAGES.medical,
+      cards: [
+        ["الطب العام", "متابعة الحالة الصحية والفحوصات الأولية.", "01"],
+        ["الاستشارات", "معلومات وإرشادات صحية من المختصين.", "02"],
+        ["الفحوصات", "خدمات فحص ومتابعة صحية متنوعة.", "03"]
+      ],
+      stats: [["10+", "أطباء"], ["15", "سنة خبرة"], ["6", "أيام عمل"]]
     },
 
     {
       id: "realestate-full",
-      title: "موقع عقارات",
-      category: "Real Estate Website",
-      extension: "html",
-      targetSlot: 8,
-      brandName: "Horizon Estates",
-      primaryColor: "#fbbf24",
-      secondaryColor: "#a3e635",
-      sections: ["شقق سكنية", "فلل ومنازل", "أراضٍ واستثمارات"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
-<style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:system-ui}
-header{padding:22px 8%;display:flex;justify-content:space-between;background:#1a2833}
-header strong{color:var(--p)}
-.hero{padding:90px 8%;background:linear-gradient(120deg,#35402f,#101820)}
-.hero h1{font-size:clamp(30px,5vw,52px)}
-.hero p{color:#c0c8c4;line-height:2}
-.btn{display:inline-block;padding:12px 24px;background:var(--p);color:#17200e;text-decoration:none;border-radius:9px;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:45px 8%}
-.card{background:#1a2833;border:1px solid #34444e;border-radius:15px;overflow:hidden}
-.art{height:150px;background:linear-gradient(135deg,var(--p),var(--s));display:grid;place-items:center;color:#18200e;font-size:32px;font-weight:bold}
-.content{padding:22px}
-.content h3{color:var(--p)}
-.content p{color:#aab5ba;line-height:1.8}
-</style>
-</head>
-<body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<span>عقارات المستقبل</span>
-</header>
-<section class="hero">
-<h1>اعثر على عقارك المثالي</h1>
-<p>اكتشف خيارات متنوعة من العقارات السكنية والاستثمارية.</p>
-<a href="#properties" class="btn">تصفح العقارات</a>
-</section>
-<section class="grid" id="properties">
-${items.map((it, i) => `<article class="card"><div class="art">0${i + 1}</div><div class="content"><h3>${escapeHtml(it)}</h3><p>عقارات مختارة بمواصفات متنوعة تناسب احتياجاتك.</p><a href="#contact" class="btn">استفسر الآن</a></div></article>`).join("")}
-</section>
-<section class="hero" id="contact">
-<h2>هل تبحث عن عقار؟</h2>
-<p>تواصل معنا لمساعدتك في العثور على الخيار المناسب.</p>
-<a href="mailto:info@example.com" class="btn">تواصل معنا</a>
-</section>
-</body>
-</html>`
+      title: "موقع عقارات فاخر",
+      category: "Real Estate",
+      brand: "LUXE ESTATE",
+      badge: "عقارات مختارة بعناية",
+      headline: "اعثر على منزلك القادم",
+      description: "اكتشف مجموعة من العقارات والمساحات السكنية بتصاميم ومواقع مميزة.",
+      button: "استكشف العقارات",
+      sectionTitle: "عقارات مميزة",
+      sectionDesc: "مجموعة من العقارات المعروضة في موقعنا التجريبي.",
+      aboutTitle: "مساحتك تبدأ من هنا",
+      aboutText: "واجهة عقارية أنيقة لعرض المنازل والشقق والمشاريع، مع إمكانية ربطها لاحقاً بقاعدة بيانات.",
+      accent: "#c4a574",
+      images: IMAGES.realestate,
+      cards: [
+        ["فيلا عصرية", "تصميم واسع مع حديقة ومساحات مضيئة.", "250,000$"],
+        ["شقة فاخرة", "شقة بتصميم حديث وإطلالة جميلة.", "120,000$"],
+        ["منزل عائلي", "مساحات مريحة مناسبة للعائلة.", "180,000$"]
+      ],
+      stats: [["35+", "عقار"], ["12", "منطقة"], ["24/7", "استفسارات"]]
     },
 
     {
       id: "landing-full",
-      title: "صفحة هبوط احترافية",
+      title: "صفحة هبوط تسويقية",
       category: "Landing Page",
-      extension: "html",
-      targetSlot: 9,
-      brandName: "LaunchNow",
-      primaryColor: "#38bdf8",
-      secondaryColor: "#c084fc",
-      sections: ["سهولة الاستخدام", "سرعة الأداء", "دعم متواصل"],
-      buildCode: ({ appName, primary, secondary, items }) => `<!DOCTYPE html>
+      brand: "LAUNCH NOW",
+      badge: "مشروعك يستحق الانطلاق",
+      headline: "ابدأ مشروعك الرقمي بثقة",
+      description: "صفحة هبوط عصرية لعرض منتج أو خدمة مع دعوة واضحة لاتخاذ الإجراء.",
+      button: "ابدأ الآن",
+      sectionTitle: "لماذا تختارنا؟",
+      sectionDesc: "كل ما تحتاجه لتقديم فكرتك بطريقة واضحة.",
+      aboutTitle: "فكرتك تستحق الظهور",
+      aboutText: "قالب تسويقي قابل للتعديل لعرض التطبيقات والخدمات والمنتجات والمشاريع الجديدة.",
+      accent: "#818cf8",
+      images: IMAGES.landing,
+      cards: [
+        ["تصميم مميز", "واجهة جذابة تركز على رسالتك الأساسية.", "01"],
+        ["سرعة وأداء", "بنية خفيفة وتجربة تصفح سلسة.", "02"],
+        ["متوافق مع الهاتف", "تصميم يستجيب لمختلف أحجام الشاشات.", "03"]
+      ],
+      stats: [["3x", "وضوح أكبر"], ["100%", "تصميم متجاوب"], ["24/7", "متاح"]]
+    }
+
+  ];
+
+  // ==========================================
+  // 3. إنشاء HTML لكل موقع
+  // ==========================================
+
+  function buildSite(data) {
+    const cardsHTML = data.cards.map((card, index) => `
+      <article class="feature-card reveal" style="--delay:${index * 100}ms">
+        <div class="card-image-wrap">
+          <img
+            src="${data.images[index]}"
+            alt="${card[0]}"
+            loading="lazy"
+            class="card-image"
+          >
+          <span class="card-number">${String(index + 1).padStart(2, "0")}</span>
+        </div>
+        <div class="card-content">
+          <h3>${card[0]}</h3>
+          <p>${card[1]}</p>
+          <div class="card-bottom">
+            <span>${card[2]}</span>
+            <span class="card-arrow">←</span>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    const statsHTML = data.stats.map(item => `
+      <div class="stat-item reveal">
+        <strong>${item[0]}</strong>
+        <span>${item[1]}</span>
+      </div>
+    `).join("");
+
+    const script = `
+(function () {
+  "use strict";
+
+  const root = document.documentElement;
+  const progress = document.querySelector(".scroll-progress");
+  const menuButton = document.querySelector(".menu-toggle");
+  const nav = document.querySelector(".nav-links");
+
+  // القائمة المتنقلة
+  if (menuButton && nav) {
+    menuButton.addEventListener("click", function () {
+      nav.classList.toggle("nav-open");
+      menuButton.classList.toggle("active");
+    });
+
+    nav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        nav.classList.remove("nav-open");
+        menuButton.classList.remove("active");
+      });
+    });
+  }
+
+  // شريط تقدم التمرير
+  function updateProgress() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const amount = scrollable > 0 ? window.scrollY / scrollable : 0;
+    if (progress) {
+      progress.style.transform = "scaleX(" + amount + ")";
+    }
+  }
+
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  // ظهور العناصر أثناء التمرير
+  const revealItems = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: "0px 0px -35px 0px"
+    });
+
+    revealItems.forEach(function (item) {
+      observer.observe(item);
+    });
+  } else {
+    revealItems.forEach(function (item) {
+      item.classList.add("visible");
+    });
+  }
+
+  // دوران صورة الطبق أو الصورة الرئيسية مع التمرير
+  const spinImage = document.querySelector(".spin-on-scroll");
+
+  function updateSpin() {
+    if (!spinImage) return;
+
+    const rect = spinImage.getBoundingClientRect();
+    const center = window.innerHeight * 0.55;
+    const distance = (rect.top + rect.height / 2) - center;
+    const rotation = Math.max(-18, Math.min(18, -distance * 0.035));
+
+    spinImage.style.transform =
+      "rotate(" + rotation + "deg) scale(" +
+      (1 + Math.max(0, 0.04 - Math.abs(distance) * 0.00004)) + ")";
+  }
+
+  window.addEventListener("scroll", updateSpin, { passive: true });
+  updateSpin();
+
+  // تأثير حركة خفيفة للصورة الرئيسية
+  const heroImage = document.querySelector(".hero-image");
+
+  function updateParallax() {
+    if (!heroImage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const y = Math.min(window.scrollY * 0.08, 45);
+    heroImage.style.setProperty("--parallax-y", y + "px");
+  }
+
+  window.addEventListener("scroll", updateParallax, { passive: true });
+
+  // تأثير إضاءة البطاقات
+  document.querySelectorAll(".feature-card").forEach(function (card) {
+    card.addEventListener("pointermove", function (event) {
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      card.style.setProperty("--mouse-x", x + "px");
+      card.style.setProperty("--mouse-y", y + "px");
+    });
+  });
+
+  // نموذج تجريبي
+  const form = document.querySelector(".contact-form");
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      alert("تم استلام طلبك التجريبي. اربط النموذج بخادم لاستقبال البيانات فعلياً.");
+      form.reset();
+    });
+  }
+
+  // السنة الحالية
+  const year = document.querySelector(".current-year");
+  if (year) year.textContent = new Date().getFullYear();
+
+})();
+`;
+
+    const scriptTag = "<scr" + "ipt>" + script + "</scr" + "ipt>";
+
+    return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appName)}</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="${data.description}">
+<title>${data.brand} | ${data.title}</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
-:root{--p:${primary};--s:${secondary}}
-*{box-sizing:border-box}
-body{margin:0;background:#080d1b;color:white;font-family:system-ui}
-header{padding:22px 8%;display:flex;justify-content:space-between;border-bottom:1px solid #273047}
-header strong{color:var(--p)}
-.hero{text-align:center;padding:100px 8%;background:radial-gradient(circle at top,#26365d,#080d1b 70%)}
-.hero h1{font-size:clamp(32px,5vw,60px);background:linear-gradient(90deg,var(--p),var(--s));background-clip:text;color:transparent}
-.hero p{color:#aab4c9;line-height:2;max-width:650px;margin:20px auto}
-.btn{display:inline-block;padding:14px 28px;background:var(--p);color:#07111e;text-decoration:none;border-radius:10px;font-weight:bold;border:0;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:50px 8%}
-.card{padding:27px;background:#121a2d;border:1px solid #273047;border-radius:16px;text-align:center}
-.card h3{color:var(--p)}
-.card p{color:#aab4c9;line-height:1.8}
-.cta{text-align:center;padding:65px 8%;background:#121a2d}
+:root {
+  --accent: ${data.accent};
+  --bg: #0b1020;
+  --surface: #111a2e;
+  --surface-2: #172238;
+  --text: #f8fafc;
+  --muted: #a7b2c5;
+  --border: rgba(255,255,255,.09);
+  --radius: 24px;
+  --container: 1160px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  font-family: "Cairo", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.container {
+  width: min(var(--container), calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.scroll-progress {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(11,16,32,.82);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+
+.navbar {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -.5px;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.nav-links a {
+  transition: color .25s ease;
+}
+
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+.nav-cta, .main-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 23px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #08111d;
+  font-weight: 800;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.nav-cta:hover, .main-button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 35px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: white;
+  border-radius: 12px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.hero {
+  position: relative;
+  min-height: 690px;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 65px;
+  padding-block: 90px;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .10;
+  filter: blur(110px);
+  top: 10%;
+  right: -180px;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 25px;
+  height: 2px;
+  background: currentColor;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.2vw, 68px);
+  line-height: 1.35;
+  font-weight: 900;
+  letter-spacing: -2px;
+  max-width: 680px;
+}
+
+.hero h1 span {
+  color: var(--accent);
+}
+
+.hero-description {
+  max-width: 550px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 2;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 32px;
+}
+
+.secondary-button {
+  display: inline-flex;
+  padding: 11px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  transition: background .25s ease;
+}
+
+.secondary-button:hover {
+  background: var(--surface-2);
+}
+
+.hero-visual {
+  position: relative;
+  min-width: 0;
+}
+
+.hero-image-frame {
+  position: relative;
+  padding: 12px;
+  border-radius: 34px;
+  background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.02));
+  border: 1px solid var(--border);
+  transform: translateY(var(--parallax-y, 0px));
+}
+
+.hero-image {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  border-radius: 25px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  transition: transform .18s ease-out;
+}
+
+.floating-label {
+  position: absolute;
+  bottom: 35px;
+  right: -25px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.3);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.floating-label strong {
+  display: block;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.section {
+  padding-block: 100px;
+}
+
+.section-heading {
+  max-width: 680px;
+  margin-bottom: 42px;
+}
+
+.section-heading .eyebrow {
+  margin-bottom: 12px;
+}
+
+.section-heading h2 {
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.4;
+  font-weight: 900;
+}
+
+.section-heading p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+.feature-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    350px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent 70%
+  );
+  transition: opacity .3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-9px);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 24px 55px rgba(0,0,0,.24);
+}
+
+.feature-card:hover::after {
+  opacity: 1;
+}
+
+.card-image-wrap {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .65s cubic-bezier(.2,.8,.2,1);
+}
+
+.feature-card:hover .card-image {
+  transform: scale(1.09);
+}
+
+.card-number {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(11,16,32,.78);
+  color: var(--accent);
+  font-weight: 900;
+  backdrop-filter: blur(8px);
+}
+
+.card-content {
+  position: relative;
+  z-index: 1;
+  padding: 23px;
+}
+
+.card-content h3 {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.card-content p {
+  min-height: 55px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.card-arrow {
+  font-size: 22px;
+  transition: transform .25s ease;
+}
+
+.feature-card:hover .card-arrow {
+  transform: translateX(-6px);
+}
+
+.stats-section {
+  padding-block: 55px;
+  background: var(--surface);
+  border-block: 1px solid var(--border);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.stat-item span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.about-layout {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: center;
+  gap: 65px;
+}
+
+.about-image {
+  height: 390px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+}
+
+.about-content h2 {
+  font-size: clamp(29px, 4vw, 43px);
+  line-height: 1.5;
+  font-weight: 900;
+}
+
+.about-content p {
+  color: var(--muted);
+  margin-top: 18px;
+  line-height: 2.1;
+}
+
+.about-content .main-button {
+  margin-top: 25px;
+}
+
+.contact-section {
+  padding-block: 85px;
+}
+
+.contact-box {
+  position: relative;
+  overflow: hidden;
+  padding: 55px;
+  border-radius: 32px;
+  background: linear-gradient(120deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.contact-box::before {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: var(--accent);
+  opacity: .12;
+  filter: blur(90px);
+  left: -100px;
+  top: -130px;
+}
+
+.contact-box h2 {
+  position: relative;
+  font-size: clamp(27px, 4vw, 42px);
+  font-weight: 900;
+}
+
+.contact-box p {
+  position: relative;
+  max-width: 600px;
+  margin: 12px auto 25px;
+  color: var(--muted);
+}
+
+.contact-form {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  max-width: 550px;
+  margin: 25px auto 0;
+}
+
+.contact-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 17px;
+  border: 1px solid var(--border);
+  outline: none;
+  border-radius: 13px;
+  color: white;
+  background: rgba(0,0,0,.2);
+}
+
+.contact-form input:focus {
+  border-color: var(--accent);
+}
+
+.contact-form button {
+  border: 0;
+  cursor: pointer;
+  padding: 12px 20px;
+}
+
+.site-footer {
+  padding-block: 28px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  color: var(--text);
+  font-weight: 900;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition:
+    opacity .7s ease,
+    transform .7s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--delay, 0ms);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .hero-image {
+    height: 360px;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .about-layout {
+    gap: 35px;
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    width: min(100% - 30px, var(--container));
+  }
+
+  .navbar {
+    min-height: 68px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .nav-links {
+    position: absolute;
+    top: 68px;
+    right: 15px;
+    left: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: #111a2e;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: .25s ease;
+  }
+
+  .nav-links.nav-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .nav-links a {
+    padding: 12px;
+    border-radius: 9px;
+  }
+
+  .nav-links a:hover {
+    background: var(--surface-2);
+  }
+
+  .hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    padding-block: 65px;
+    gap: 42px;
+  }
+
+  .hero h1 {
+    letter-spacing: -1px;
+  }
+
+  .hero-description {
+    font-size: 15px;
+  }
+
+  .hero-image {
+    height: 310px;
+  }
+
+  .floating-label {
+    right: 10px;
+    bottom: 15px;
+  }
+
+  .section {
+    padding-block: 70px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .card-image-wrap {
+    height: 220px;
+  }
+
+  .stats-grid {
+    gap: 10px;
+  }
+
+  .stat-item strong {
+    font-size: 27px;
+  }
+
+  .stat-item span {
+    font-size: 12px;
+  }
+
+  .about-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .about-image {
+    height: 280px;
+  }
+
+  .contact-box {
+    padding: 35px 20px;
+  }
+
+  .contact-form {
+    flex-direction: column;
+  }
+
+  .contact-form button {
+    width: 100%;
+  }
+
+  .footer-content {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
 </style>
 </head>
+
 <body>
-<header>
-<strong>${escapeHtml(appName)}</strong>
-<span>الحل الذي تبحث عنه</span>
+<div class="scroll-progress"></div>
+
+<header class="site-header">
+  <div class="container navbar">
+    <a class="logo" href="#home">${data.brand.split(" ")[0]}<span>.</span></a>
+
+    <nav class="nav-links">
+      <a href="#home">الرئيسية</a>
+      <a href="#services">${data.sectionTitle}</a>
+      <a href="#about">من نحن</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+
+    <a href="#contact" class="nav-cta">ابدأ الآن ↗</a>
+    <button class="menu-toggle" aria-label="فتح القائمة">☰</button>
+  </div>
 </header>
-<section class="hero">
-<h1>ابدأ رحلتك نحو النجاح</h1>
-<p>اكتشف تجربة جديدة تجمع بين البساطة والسرعة والجودة. كل ما تحتاجه للانطلاق في مكان واحد.</p>
-<a href="#features" class="btn">اكتشف المميزات</a>
-</section>
-<section class="grid" id="features">
-${items.map((it, i) => `<article class="card"><h2 style="color:var(--s)">0${i + 1}</h2><h3>${escapeHtml(it)}</h3><p>تجربة متكاملة صممت لتمنحك نتائج أفضل.</p></article>`).join("")}
-</section>
-<section class="cta" id="contact">
-<h2>هل أنت مستعد للبدء؟</h2>
-<p>اتخذ خطوتك الأولى اليوم.</p>
-<a href="mailto:info@example.com" class="btn">تواصل معنا</a>
-</section>
+
+<main>
+  <section class="container hero" id="home">
+    <div class="hero-content reveal">
+      <div class="eyebrow">${data.badge}</div>
+      <h1>${data.headline}</h1>
+      <p class="hero-description">${data.description}</p>
+
+      <div class="hero-actions">
+        <a href="#services" class="main-button">${data.button} <span>←</span></a>
+        <a href="#about" class="secondary-button">اكتشف المزيد</a>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="hero-image-frame">
+        <img
+          class="hero-image ${data.spinImage ? "spin-on-scroll" : ""}"
+          src="${data.images[0]}"
+          alt="${data.title}"
+          fetchpriority="high"
+        >
+      </div>
+      <div class="floating-label">
+        <strong>${data.brand}</strong>
+        ${data.badge}
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="services">
+    <div class="section-heading reveal">
+      <div class="eyebrow">اكتشف المزيد</div>
+      <h2>${data.sectionTitle}</h2>
+      <p>${data.sectionDesc}</p>
+    </div>
+
+    <div class="features-grid">
+      ${cardsHTML}
+    </div>
+  </section>
+
+  <section class="stats-section">
+    <div class="container stats-grid">
+      ${statsHTML}
+    </div>
+  </section>
+
+  <section class="section container" id="about">
+    <div class="about-layout">
+      <div class="reveal">
+        <img
+          class="about-image"
+          src="${data.images[1]}"
+          alt="${data.aboutTitle}"
+          loading="lazy"
+        >
+      </div>
+
+      <div class="about-content reveal">
+        <div class="eyebrow">قصتنا</div>
+        <h2>${data.aboutTitle}</h2>
+        <p>${data.aboutText}</p>
+        <a href="#contact" class="main-button">تواصل معنا ←</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section container" id="contact">
+    <div class="contact-box reveal">
+      <div class="eyebrow">نحن هنا لمساعدتك</div>
+      <h2>هل أنت مستعد للخطوة التالية؟</h2>
+      <p>اترك بريدك الإلكتروني في النموذج التجريبي أو تواصل معنا لمعرفة المزيد.</p>
+
+      <form class="contact-form">
+        <input type="email" placeholder="بريدك الإلكتروني" required>
+        <button type="submit" class="main-button">إرسال الطلب ←</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-content">
+    <div class="footer-brand">${data.brand}</div>
+    <div>جميع الحقوق محفوظة © <span class="current-year"></span></div>
+    <div>تم التصميم باستخدام ForDev Editor</div>
+  </div>
+</footer>
+
+${scriptTag}
 </body>
-</html>`
-    },
+</html>`;
+  }
 
-    {
-      id: "python-login",
-      title: "نظام تسجيل الدخول",
-      category: "Python",
-      language: "python",
-      extension: "py",
-      targetSlot: "python",
-      brandName: "نظام تسجيل الدخول",
-      primaryColor: "#2563eb",
-      secondaryColor: "#10b981",
-      sections: ["التحقق من المستخدم", "كلمة المرور", "الصلاحيات"],
-      buildCode: ({ appName }) => `# ${appName} - Python Login System
+  // ==========================================
+  // 4. تحويل البيانات إلى قوالب ForDev
+  // ==========================================
 
-users = {
-    "admin": "1234",
-    "user": "pass"
-}
-
-def login(username, password):
-    if username in users and users[username] == password:
-        print("Welcome,", username)
-        return True
-
-    print("Invalid username or password")
-    return False
-
-username = input("Username: ")
-password = input("Password: ")
-
-login(username, password)
-`
-    },
-
-    {
-      id: "python-calculator",
-      title: "آلة حاسبة متقدمة",
-      category: "Python",
-      language: "python",
-      extension: "py",
-      targetSlot: "python",
-      brandName: "آلة حاسبة",
-      primaryColor: "#7c3aed",
-      secondaryColor: "#06b6d4",
-      sections: ["جمع وطرح", "ضرب وقسمة", "معالجة الأخطاء"],
-      buildCode: ({ appName }) => `# ${appName} - Python Calculator
-
-def calculator():
-    print("1. Addition")
-    print("2. Subtraction")
-    print("3. Multiplication")
-    print("4. Division")
-
-    choice = input("Choose operation: ")
-
-    a = float(input("First number: "))
-    b = float(input("Second number: "))
-
-    if choice == "1":
-        result = a + b
-    elif choice == "2":
-        result = a - b
-    elif choice == "3":
-        result = a * b
-    elif choice == "4":
-        if b == 0:
-            print("Cannot divide by zero")
-            return
-        result = a / b
-    else:
-        print("Invalid choice")
-        return
-
-    print("Result:", result)
-
-calculator()
-`
-    },
-
-    {
-      id: "php-registration",
-      title: "نظام تسجيل المستخدمين",
-      category: "PHP",
-      language: "php",
-      extension: "php",
-      targetSlot: "php",
-      brandName: "تسجيل المستخدمين",
-      primaryColor: "#777bb4",
-      secondaryColor: "#263238",
-      sections: ["التحقق من البريد", "تشفير كلمة المرور", "نموذج POST"],
-      buildCode: ({ appName }) => `<?php
-// ${appName} - PHP Registration Template
-
-$errors = [];
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = trim($_POST["username"] ?? "");
-    $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
-
-    if ($username === "") {
-        $errors[] = "Username is required";
+  const INITIAL_TEMPLATES = SITE_DATA.map(site => ({
+    id: site.id,
+    title: site.title,
+    category: site.category,
+    language: "html",
+    extension: "html",
+    keywords: [
+      site.category,
+      site.brand,
+      "موقع كامل",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "صور",
+      "حركات",
+      "انيميشن",
+      "responsive",
+      "scroll",
+      "تأثيرات بصرية"
+    ].join(" "),
+    description: site.description,
+    buildCode: function () {
+      return buildSite(site);
     }
+  }));
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = "Invalid email";
+  // ==========================================
+  // 5. التخزين المحلي والترطيب
+  // ==========================================
+
+  function readStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.warn("ForDev Templates: storage read error", error);
+      return [];
     }
+  }
 
-    if (strlen($password) < 8) {
-        $errors[] = "Password must be at least 8 characters";
+  function persist(templates) {
+    try {
+      const serializable = templates.map(template => {
+        const copy = { ...template };
+        delete copy.buildCode;
+        delete copy.code;
+        return copy;
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+      return true;
+    } catch (error) {
+      console.warn("ForDev Templates: storage save error", error);
+      return false;
     }
+  }
 
-    if (empty($errors)) {
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        echo "Registration successful!";
+  function hydrateTemplate(saved) {
+    const base = INITIAL_TEMPLATES.find(item => item.id === saved.id);
+
+    if (!base) {
+      return saved;
     }
-}
-?>
-
-<form method="POST">
-    <input name="username" placeholder="Username">
-    <input name="email" type="email" placeholder="Email">
-    <input name="password" type="password" placeholder="Password">
-    <button type="submit">Register</button>
-</form>
-
-<?php foreach ($errors as $error): ?>
-    <p><?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?></p>
-<?php endforeach; ?>
-`
-    },
-
-    {
-      id: "java-students",
-      title: "إدارة الطلاب",
-      category: "Java",
-      language: "java",
-      extension: "java",
-      targetSlot: "java",
-      brandName: "إدارة الطلاب",
-      primaryColor: "#f89820",
-      secondaryColor: "#5382a1",
-      sections: ["قائمة الطلاب", "عرض الدرجات", "حساب المعدل"],
-      buildCode: ({ appName }) => `// ${appName}
-import java.util.ArrayList;
-
-class Student {
-    String name;
-    double grade;
-
-    Student(String name, double grade) {
-        this.name = name;
-        this.grade = grade;
-    }
-
-    void display() {
-        System.out.println(name + " - Grade: " + grade);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        ArrayList<Student> students = new ArrayList<>();
-
-        students.add(new Student("Ahmed", 90));
-        students.add(new Student("Ali", 85));
-
-        double total = 0;
-
-        for (Student student : students) {
-            student.display();
-            total += student.grade;
-        }
-
-        double average = total / students.size();
-        System.out.println("Average: " + average);
-    }
-}
-`
-    },
-
-    {
-      id: "cpp-data-manager",
-      title: "إدارة البيانات",
-      category: "C++",
-      language: "cpp",
-      extension: "cpp",
-      targetSlot: "cpp",
-      brandName: "إدارة البيانات",
-      primaryColor: "#00599c",
-      secondaryColor: "#659ad2",
-      sections: ["إضافة عنصر", "عرض القائمة", "قائمة أوامر"],
-      buildCode: ({ appName }) => `// ${appName}
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-int main() {
-    vector<string> names;
-    int choice;
-    string name;
-
-    do {
-        cout << "\\n1. Add Name";
-        cout << "\\n2. Show Names";
-        cout << "\\n0. Exit";
-        cout << "\\nChoose: ";
-
-        cin >> choice;
-
-        if (choice == 1) {
-            cout << "Enter name: ";
-            cin >> name;
-            names.push_back(name);
-            cout << "Added successfully!\\n";
-        } else if (choice == 2) {
-            for (size_t i = 0; i < names.size(); i++) {
-                cout << (i + 1) << ". " << names[i] << endl;
-            }
-        }
-    } while (choice != 0);
-
-    return 0;
-}
-`
-    },
-
-    {
-      id: "csharp-tasks",
-      title: "مدير المهام",
-      category: "C#",
-      language: "csharp",
-      extension: "cs",
-      targetSlot: "csharp",
-      brandName: "مدير المهام",
-      primaryColor: "#68217a",
-      secondaryColor: "#9b59b6",
-      sections: ["إضافة مهمة", "حالة الإنجاز", "عدد المهام"],
-      buildCode: ({ appName }) => `// ${appName}
-using System;
-using System.Collections.Generic;
-
-class TaskItem {
-    public string Name { get; set; }
-    public bool IsCompleted { get; set; }
-
-    public TaskItem(string name) {
-        Name = name;
-        IsCompleted = false;
-    }
-}
-
-class Program {
-    static void Main() {
-        List<TaskItem> tasks = new List<TaskItem>();
-
-        tasks.Add(new TaskItem("Learn C#"));
-        tasks.Add(new TaskItem("Build a project"));
-
-        foreach (var task in tasks) {
-            Console.WriteLine(task.Name + " - " + (task.IsCompleted ? "Done" : "Pending"));
-        }
-
-        Console.WriteLine("Total tasks: " + tasks.Count);
-    }
-}
-`
-    },
-
-    {
-      id: "sql-store",
-      title: "قاعدة بيانات متجر",
-      category: "SQL",
-      language: "sql",
-      extension: "sql",
-      targetSlot: "sql",
-      brandName: "قاعدة بيانات المتجر",
-      primaryColor: "#e38b29",
-      secondaryColor: "#34495e",
-      sections: ["العملاء", "المنتجات", "الطلبات"],
-      buildCode: ({ appName }) => `-- ${appName}
-
-CREATE TABLE customers (
-    id INTEGER PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE
-);
-
-CREATE TABLE products (
-    id INTEGER PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    price DECIMAL(10,2) NOT NULL,
-    stock INTEGER DEFAULT 0
-);
-
-CREATE TABLE orders (
-    id INTEGER PRIMARY KEY,
-    customer_id INTEGER,
-    order_date DATE,
-    FOREIGN KEY (customer_id) REFERENCES customers(id)
-);
-
-INSERT INTO customers VALUES (1, 'Ahmed', 'ahmed@example.com');
-INSERT INTO products VALUES (1, 'Keyboard', 25.50, 10);
-
-SELECT * FROM customers;
-SELECT * FROM products;
-SELECT name, price FROM products WHERE price > 20;
-`
-    },
-
-    {
-      id: "typescript-users",
-      title: "إدارة المستخدمين",
-      category: "TypeScript",
-      language: "typescript",
-      extension: "ts",
-      targetSlot: "typescript",
-      brandName: "إدارة المستخدمين",
-      primaryColor: "#3178c6",
-      secondaryColor: "#235a97",
-      sections: ["واجهة User", "إضافة وحذف", "البحث بالمعرف"],
-      buildCode: ({ appName }) => `// ${appName} - TypeScript User Management
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    active: boolean;
-}
-
-class UserManager {
-    private users: User[] = [];
-
-    addUser(user: User): void {
-        this.users.push(user);
-    }
-
-    getUsers(): User[] {
-        return this.users;
-    }
-
-    findUser(id: number): User | undefined {
-        return this.users.find((user) => user.id === id);
-    }
-
-    removeUser(id: number): void {
-        this.users = this.users.filter((user) => user.id !== id);
-    }
-}
-
-const manager = new UserManager();
-
-manager.addUser({
-    id: 1,
-    name: "Ahmed",
-    email: "ahmed@example.com",
-    active: true
-});
-
-console.log(manager.getUsers());
-console.log(manager.findUser(1));
-`
-    },
-
-    {
-      id: "go-rest-api",
-      title: "REST API",
-      category: "Go",
-      language: "go",
-      extension: "go",
-      targetSlot: "go",
-      brandName: "REST API",
-      primaryColor: "#00add8",
-      secondaryColor: "#007d9c",
-      sections: ["نقطة /api/users", "ترميز JSON", "تشغيل الخادم"],
-      buildCode: ({ appName }) => `// ${appName}
-package main
-
-import (
-    "encoding/json"
-    "log"
-    "net/http"
-)
-
-type User struct {
-    ID   int    \`json:"id"\`
-    Name string \`json:"name"\`
-}
-
-func usersHandler(w http.ResponseWriter, r *http.Request) {
-    w.Header().Set("Content-Type", "application/json")
-
-    users := []User{
-        {ID: 1, Name: "Ahmed"},
-        {ID: 2, Name: "Ali"},
-    }
-
-    json.NewEncoder(w).Encode(users)
-}
-
-func main() {
-    http.HandleFunc("/api/users", usersHandler)
-    log.Println("Server running on :8080")
-    log.Fatal(http.ListenAndServe(":8080", nil))
-}
-`
-    },
-
-    {
-      id: "rust-text-tool",
-      title: "معالجة النصوص",
-      category: "Rust",
-      language: "rust",
-      extension: "rs",
-      targetSlot: "rust",
-      brandName: "أداة النصوص",
-      primaryColor: "#ce422b",
-      secondaryColor: "#8b2e20",
-      sections: ["حساب الأحرف", "حساب الكلمات", "تحويل الحالة"],
-      buildCode: ({ appName }) => `// ${appName}
-use std::io;
-
-fn main() {
-    let mut text = String::new();
-
-    println!("Enter your text:");
-
-    io::stdin()
-        .read_line(&mut text)
-        .expect("Failed to read input");
-
-    let characters = text.trim().chars().count();
-    let words = text.split_whitespace().count();
-    let uppercase = text.to_uppercase();
-    let lowercase = text.to_lowercase();
-
-    println!("Characters: {}", characters);
-    println!("Words: {}", words);
-    println!("Uppercase: {}", uppercase.trim());
-    println!("Lowercase: {}", lowercase.trim());
-}
-`
-    }
-  ];
-
-  const compactPatch = (patch = {}) =>
-    Object.fromEntries(
-      Object.entries(patch || {}).filter(([, val]) => val !== undefined)
-    );
-
-  function hydrateTemplate(tpl) {
-    const appName = tpl.brandName || tpl.title || "ForDev Template";
-    const primary = sanitizeColor(tpl.primaryColor, "#38bdf8");
-    const secondary = sanitizeColor(tpl.secondaryColor, "#818cf8");
-    const items = Array.isArray(tpl.sections) ? tpl.sections : [];
-    const code =
-      typeof tpl.buildCode === "function"
-        ? tpl.buildCode({ appName, primary, secondary, items })
-        : (typeof tpl.code === "string" ? tpl.code : "");
 
     return {
-      ...tpl,
-      primaryColor: primary,
-      secondaryColor: secondary,
-      code
+      ...base,
+      ...saved,
+      buildCode: base.buildCode
     };
   }
 
-  let templates = INITIAL_TEMPLATES.map(hydrateTemplate);
+  let templates = INITIAL_TEMPLATES.map(item => ({ ...item }));
 
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const saved = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(saved) && saved.length) {
-      templates = saved.map((item) => {
-        if (!item || typeof item !== "object") return null;
-        const base = INITIAL_TEMPLATES.find((t) => t.id === item.id);
-        const merged = { ...(base || {}), ...compactPatch(item) };
-        if (typeof merged.buildCode !== "function" && typeof item.code === "string") {
-          merged.code = item.code;
-        }
-        return hydrateTemplate(merged);
-      }).filter(Boolean);
-    }
-  } catch (err) {
-    console.warn("Failed to load saved templates:", err);
+  const savedTemplates = readStorage();
+
+  if (savedTemplates.length) {
+    templates = INITIAL_TEMPLATES.map(base => {
+      const saved = savedTemplates.find(item => item.id === base.id);
+      return saved ? hydrateTemplate(saved) : { ...base };
+    });
+
+    // الاحتفاظ بالقوالب الإضافية التي أنشأها المستخدم
+    savedTemplates.forEach(saved => {
+      const exists = templates.some(item => item.id === saved.id);
+      if (!exists) templates.push(saved);
+    });
   }
 
-  function persist() {
-    try {
-      const serializable = templates.map(({ buildCode, code, ...rest }) => rest);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
-    } catch (err) {
-      console.warn("Failed to persist templates:", err);
-    }
-  }
+  // ==========================================
+  // 6. واجهة المكتبة العامة
+  // ==========================================
 
-  window.ForDevTemplatesLibrary = {
-    getAll: () => templates.map(hydrateTemplate),
-    search: (q = "") => {
-      const term = String(q || "").trim().toLowerCase();
-      const list = templates.map(hydrateTemplate);
-      if (!term) return list;
-      return list.filter((t) =>
-        [t.title, t.category, t.brandName, t.language, ...(t.sections || [])]
-          .filter(Boolean)
-          .some((v) => String(v).toLowerCase().includes(term))
-      );
+  const API = {
+
+    getAll() {
+      return templates.map(item => ({ ...item }));
     },
-    update: (id, patch = {}) => {
-      const cleanPatch = compactPatch(patch);
-      templates = templates.map((t) =>
-        t.id === id ? hydrateTemplate({ ...t, ...cleanPatch }) : t
-      );
-      persist();
+
+    getById(id) {
+      const item = templates.find(template => template.id === id);
+      return item ? { ...item } : null;
+    },
+
+    search(query) {
+      const q = String(query || "").trim().toLowerCase();
+
+      if (!q) return this.getAll();
+
+      return templates.filter(item => {
+        const searchable = [
+          item.id,
+          item.title,
+          item.category,
+          item.keywords,
+          item.description
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(q);
+      }).map(item => ({ ...item }));
+    },
+
+    update(id, changes) {
+      const index = templates.findIndex(item => item.id === id);
+      if (index === -1) return false;
+
+      templates[index] = {
+        ...templates[index],
+        ...changes,
+        id: templates[index].id,
+        buildCode: templates[index].buildCode
+      };
+
+      persist(templates);
+      return true;
+    },
+
+    add(template) {
+      if (!template || !template.id || !template.title) return false;
+
+      const exists = templates.some(item => item.id === template.id);
+      if (exists) return false;
+
+      templates.push({ ...template });
+      persist(templates);
+      return true;
+    },
+
+    remove(id) {
+      const before = templates.length;
+      templates = templates.filter(item => item.id !== id);
+
+      if (templates.length === before) return false;
+
+      persist(templates);
+      return true;
+    },
+
+    reset() {
+      templates = INITIAL_TEMPLATES.map(item => ({ ...item }));
+      persist(templates);
+      return this.getAll();
+    },
+
+    generate(id) {
+      const item = templates.find(template => template.id === id);
+      if (!item) return null;
+
+      if (typeof item.buildCode === "function") {
+        return item.buildCode();
+      }
+
+      return item.code || null;
+    },
+
+    getCategories() {
+      return [...new Set(templates.map(item => item.category).filter(Boolean))];
+    },
+
+    count() {
+      return templates.length;
     }
   };
+
+  window.ForDevTemplatesLibrary = API;
+
+  // حفظ القوالب الأساسية عند أول تشغيل
+  if (!savedTemplates.length) {
+    persist(templates);
+  }
+
+  console.log(
+    "ForDev Templates Library loaded:",
+    API.count(),
+    "templates"
+  );
+
 })();
