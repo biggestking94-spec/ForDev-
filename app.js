@@ -988,6 +988,19 @@
       const safePrimary = tpl.primaryColor || "#38bdf8";
       const safeSecondary = tpl.secondaryColor || "#818cf8";
       const safeSections = Array.isArray(tpl.sections) ? tpl.sections : [];
+
+      const generatedCode =
+        typeof tplLib?.generate === "function"
+          ? tplLib.generate(tpl.id)
+          : typeof tpl.buildCode === "function"
+          ? tpl.buildCode()
+          : tpl.code;
+
+      const safeCode =
+        generatedCode && !String(generatedCode).includes("undefined")
+          ? generatedCode
+          : `<div class="template-box"><h3>${safeBrand || safeTitle}</h3></div>`;
+
       const safePreview = buildSafeTemplatePreview({
         ...tpl,
         title: safeTitle,
@@ -996,10 +1009,6 @@
         secondaryColor: safeSecondary,
         sections: safeSections
       });
-      const safeCode =
-        tpl.code && !String(tpl.code).includes("undefined")
-          ? tpl.code
-          : `<div class="template-box"><h3>${safeBrand || safeTitle}</h3></div>`;
 
       return {
         ...tpl,
