@@ -8,7 +8,7 @@
   // ضع مجلد images/ بجانب صفحة الويب أو عدّل BASE_IMG_PATH حسب مسار مشروعك
   // ==========================================
 
-  const BASE_IMG_PATH = "./images";
+  const BASE_IMG_PATH = "../images";
   const FALLBACK_IMAGE = `${BASE_IMG_PATH}/fallback.webp`;
 
   const IMAGES = {
