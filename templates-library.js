@@ -4,105 +4,72 @@
   const STORAGE_KEY = "fordev_templates_clean_v1";
 
   // ==========================================
-  // 1. صور القوالب (مدمجة بدون روابط)
+  // 1. صور القوالب المحلية من ForDev-Local-Images.zip
+  // ضع مجلد images/ بجانب صفحة الويب أو عدّل BASE_IMG_PATH حسب مسار مشروعك
   // ==========================================
 
-  function svgDataUrl(svgMarkup) {
-    return "data:image/svg+xml;utf8," + encodeURIComponent(svgMarkup.trim());
-  }
-
-  function makeEmbeddedImage(accent, title, subtitle, mode = 0) {
-    const body =
-      mode === 0
-        ? `<circle cx="450" cy="210" r="145" fill="${accent}" fill-opacity="0.22"/>
-           <circle cx="450" cy="210" r="95" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity="0.55"/>
-           <rect x="110" y="105" width="240" height="190" rx="22" fill="#131e36" stroke="${accent}" stroke-opacity="0.4" stroke-width="2"/>`
-        : mode === 1
-        ? `<rect x="120" y="85" width="560" height="250" rx="28" fill="#121c33" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-           <circle cx="235" cy="210" r="72" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="2.5"/>
-           <rect x="340" y="145" width="275" height="22" rx="11" fill="#f8fafc" fill-opacity="0.8"/>
-           <rect x="340" y="185" width="215" height="14" rx="7" fill="${accent}" fill-opacity="0.75"/>
-           <rect x="340" y="218" width="245" height="14" rx="7" fill="#94a3b8" fill-opacity="0.4"/>`
-        : `<circle cx="400" cy="210" r="130" fill="${accent}" fill-opacity="0.18"/>
-           <polygon points="400,82 512,276 288,276" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity="0.65"/>
-           <circle cx="400" cy="210" r="46" fill="${accent}" fill-opacity="0.35"/>`;
-
-    return svgDataUrl(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
-        <defs>
-          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0b1020"/>
-            <stop offset="60%" stop-color="#111a2e"/>
-            <stop offset="100%" stop-color="#080d1a"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="420" fill="url(#g)"/>
-        ${body}
-        <text x="44" y="365" fill="#f8fafc" font-family="Cairo, Arial, sans-serif" font-size="26" font-weight="800">${title}</text>
-        <text x="44" y="392" fill="${accent}" font-family="Cairo, Arial, sans-serif" font-size="15" font-weight="700">${subtitle}</text>
-      </svg>
-    `);
-  }
+  const BASE_IMG_PATH = "./images";
+  const FALLBACK_IMAGE = `${BASE_IMG_PATH}/fallback.webp`;
 
   const IMAGES = {
     portfolio: [
-      makeEmbeddedImage("#38bdf8", "بورتفوليو احترافي", "تصميم وتطوير واجهات", 0),
-      makeEmbeddedImage("#38bdf8", "مشاريع حديثة", "أداء وتجربة مستخدم", 1),
-      makeEmbeddedImage("#38bdf8", "هوية رقمية", "تصميم متجاوب", 2)
+      `${BASE_IMG_PATH}/portfolio-1.webp`,
+      `${BASE_IMG_PATH}/portfolio-2.webp`,
+      `${BASE_IMG_PATH}/portfolio-3.webp`
     ],
 
     shop: [
-      makeEmbeddedImage("#a78bfa", "متجر إلكتروني", "منتجات مختارة بعناية", 1),
-      makeEmbeddedImage("#a78bfa", "مجموعة الموسم", "تسوق سهل وأنيق", 0),
-      makeEmbeddedImage("#a78bfa", "عروض مميزة", "جودة وتفاصيل دقيقة", 2)
+      `${BASE_IMG_PATH}/shop-1.webp`,
+      `${BASE_IMG_PATH}/shop-2.webp`,
+      `${BASE_IMG_PATH}/shop-3.webp`
     ],
 
     business: [
-      makeEmbeddedImage("#34d399", "حلول أعمال", "نمو مستدام للشركات", 0),
-      makeEmbeddedImage("#34d399", "إدارة وتخطيط", "تنفيذ منظم واحترافي", 1),
-      makeEmbeddedImage("#34d399", "تطوير رقمي", "أدوات عملية للأعمال", 2)
+      `${BASE_IMG_PATH}/business-1.webp`,
+      `${BASE_IMG_PATH}/business-2.webp`,
+      `${BASE_IMG_PATH}/business-3.webp`
     ],
 
     restaurant: [
-      makeEmbeddedImage("#f59e0b", "طبق مميز", "مكونات طازجة ونكهة غنية", 2),
-      makeEmbeddedImage("#f59e0b", "قائمة الطعام", "وصفات مختارة بعناية", 0),
-      makeEmbeddedImage("#f59e0b", "تجربة ضيافة", "تقديم أنيق ومتوازن", 1)
+      `${BASE_IMG_PATH}/restaurant-1.webp`,
+      `${BASE_IMG_PATH}/restaurant-2.webp`,
+      `${BASE_IMG_PATH}/restaurant-3.webp`
     ],
 
     education: [
-      makeEmbeddedImage("#60a5fa", "منصة تعليمية", "مسارات تعلم منظمة", 0),
-      makeEmbeddedImage("#60a5fa", "دروس عملية", "تطور مهاراتك خطوة بخطوة", 1),
-      makeEmbeddedImage("#60a5fa", "تجربة تعلم مرنة", "محتوى واضح وميسر", 2)
+      `${BASE_IMG_PATH}/education-1.webp`,
+      `${BASE_IMG_PATH}/education-2.webp`,
+      `${BASE_IMG_PATH}/education-3.webp`
     ],
 
     agency: [
-      makeEmbeddedImage("#f472b6", "وكالة إبداعية", "أفكار تتحول إلى واقع", 1),
-      makeEmbeddedImage("#f472b6", "هوية بصرية", "حضور بصري مميز", 0),
-      makeEmbeddedImage("#f472b6", "تصميم وتطوير", "تجارب رقمية جذابة", 2)
+      `${BASE_IMG_PATH}/agency-1.webp`,
+      `${BASE_IMG_PATH}/agency-2.webp`,
+      `${BASE_IMG_PATH}/agency-3.webp`
     ],
 
     blog: [
-      makeEmbeddedImage("#fb923c", "مدونة ومجلة", "مقالات وأفكار متنوعة", 0),
-      makeEmbeddedImage("#fb923c", "قراءة ومعرفة", "محتوى تقني وإبداعي", 1),
-      makeEmbeddedImage("#fb923c", "رؤى وتجارب", "موضوعات مختارة لك", 2)
+      `${BASE_IMG_PATH}/blog-1.webp`,
+      `${BASE_IMG_PATH}/blog-2.webp`,
+      `${BASE_IMG_PATH}/blog-3.webp`
     ],
 
     medical: [
-      makeEmbeddedImage("#2dd4bf", "عيادة طبية", "رعاية واهتمام بصحتك", 1),
-      makeEmbeddedImage("#2dd4bf", "خدمات واستشارات", "متابعة طبية متكاملة", 0),
-      makeEmbeddedImage("#2dd4bf", "فحوصات وإرشادات", "بيئة مريحة وآمنة", 2)
+      `${BASE_IMG_PATH}/medical-1.webp`,
+      `${BASE_IMG_PATH}/medical-2.webp`,
+      `${BASE_IMG_PATH}/medical-3.webp`
     ],
 
     realestate: [
-      makeEmbeddedImage("#c4a574", "عقارات فاخرة", "تصاميم ومواقع مميزة", 0),
-      makeEmbeddedImage("#c4a574", "فلل وشقق سكنية", "مساحات رحبة ومريحة", 1),
-      makeEmbeddedImage("#c4a574", "استثمار عقاري", "خيارات مختارة بعناية", 2)
+      `${BASE_IMG_PATH}/realestate-1.webp`,
+      `${BASE_IMG_PATH}/realestate-2.webp`,
+      `${BASE_IMG_PATH}/realestate-3.webp`
     ],
 
     landing: [
-      makeEmbeddedImage("#818cf8", "صفحة هبوط", "إطلاق واضح وسريع", 0),
-      makeEmbeddedImage("#818cf8", "عرض متكامل", "تركيز على رسالتك", 1),
-      makeEmbeddedImage("#818cf8", "تصميم متجاوب", "جاهز للنشر والتخصيص", 2)
+      `${BASE_IMG_PATH}/landing-1.webp`,
+      `${BASE_IMG_PATH}/landing-2.webp`,
+      `${BASE_IMG_PATH}/landing-3.webp`
     ]
   };
 
@@ -111,7 +78,6 @@
   // ==========================================
 
   const SITE_DATA = [
-
     {
       id: "portfolio-full",
       title: "موقع بورتفوليو شخصي احترافي",
@@ -147,7 +113,7 @@
       sectionTitle: "منتجات مختارة",
       sectionDesc: "اكتشف مجموعتنا المميزة لهذا الموسم.",
       aboutTitle: "تجربة تسوق مختلفة",
-      aboutText: "متجر تجريبي قابل للتخصيص، يمكنك تغيير المنتجات والأسعار وربطه لاحقاً بنظام دفع حقيقي.",
+      aboutText: "متجر تجريبي قابل للتخصيص، يمكنك تغيير المنتجات والأسعار والصور وربطه لاحقاً بنظام دفع حقيقي.",
       accent: "#a78bfa",
       images: IMAGES.shop,
       cards: [
@@ -342,7 +308,6 @@
       ],
       stats: [["3x", "وضوح أكبر"], ["100%", "تصميم متجاوب"], ["24/7", "متاح"]]
     }
-
   ];
 
   // ==========================================
@@ -350,13 +315,18 @@
   // ==========================================
 
   function buildSite(data) {
-    const cardsHTML = data.cards.map((card, index) => `
+    const imgs = Array.isArray(data.images) && data.images.length ? data.images : [FALLBACK_IMAGE];
+
+    const cardsHTML = data.cards.map((card, index) => {
+      const imgSrc = imgs[index % imgs.length] || FALLBACK_IMAGE;
+      return `
       <article class="feature-card reveal" style="--delay:${index * 100}ms">
         <div class="card-image-wrap">
           <img
-            src="${data.images[index]}"
+            src="${imgSrc}"
             alt="${card[0]}"
             loading="lazy"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
             class="card-image"
           >
           <span class="card-number">${String(index + 1).padStart(2, "0")}</span>
@@ -370,7 +340,8 @@
           </div>
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
 
     const statsHTML = data.stats.map(item => `
       <div class="stat-item reveal">
@@ -383,12 +354,10 @@
 (function () {
   "use strict";
 
-  const root = document.documentElement;
   const progress = document.querySelector(".scroll-progress");
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".nav-links");
 
-  // القائمة المتنقلة
   if (menuButton && nav) {
     menuButton.addEventListener("click", function () {
       nav.classList.toggle("nav-open");
@@ -403,7 +372,6 @@
     });
   }
 
-  // شريط تقدم التمرير
   function updateProgress() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const amount = scrollable > 0 ? window.scrollY / scrollable : 0;
@@ -415,7 +383,6 @@
   window.addEventListener("scroll", updateProgress, { passive: true });
   updateProgress();
 
-  // ظهور العناصر أثناء التمرير
   const revealItems = document.querySelectorAll(".reveal");
 
   if ("IntersectionObserver" in window) {
@@ -440,7 +407,6 @@
     });
   }
 
-  // دوران صورة الطبق أو الصورة الرئيسية مع التمرير
   const spinImage = document.querySelector(".spin-on-scroll");
 
   function updateSpin() {
@@ -459,7 +425,6 @@
   window.addEventListener("scroll", updateSpin, { passive: true });
   updateSpin();
 
-  // تأثير حركة خفيفة للصورة الرئيسية
   const heroImage = document.querySelector(".hero-image");
 
   function updateParallax() {
@@ -471,7 +436,6 @@
 
   window.addEventListener("scroll", updateParallax, { passive: true });
 
-  // تأثير إضاءة البطاقات
   document.querySelectorAll(".feature-card").forEach(function (card) {
     card.addEventListener("pointermove", function (event) {
       const rect = card.getBoundingClientRect();
@@ -482,7 +446,6 @@
     });
   });
 
-  // نموذج تجريبي
   const form = document.querySelector(".contact-form");
   if (form) {
     form.addEventListener("submit", function (event) {
@@ -492,10 +455,8 @@
     });
   }
 
-  // السنة الحالية
   const year = document.querySelector(".current-year");
   if (year) year.textContent = new Date().getFullYear();
-
 })();
 `;
 
@@ -535,7 +496,7 @@ html {
 }
 
 body {
-  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.8;
@@ -1268,9 +1229,10 @@ img {
       <div class="hero-image-frame">
         <img
           class="hero-image ${data.spinImage ? "spin-on-scroll" : ""}"
-          src="${data.images[0]}"
+          src="${imgs[0]}"
           alt="${data.title}"
           fetchpriority="high"
+          onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
         >
       </div>
       <div class="floating-label">
@@ -1303,9 +1265,10 @@ img {
       <div class="reveal">
         <img
           class="about-image"
-          src="${data.images[1]}"
+          src="${imgs[1 % imgs.length]}"
           alt="${data.aboutTitle}"
           loading="lazy"
+          onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
         >
       </div>
 
@@ -1363,6 +1326,7 @@ ${scriptTag}
       "CSS",
       "JavaScript",
       "صور",
+      "webp",
       "حركات",
       "انيميشن",
       "responsive",
@@ -1443,7 +1407,6 @@ ${scriptTag}
   // ==========================================
 
   const API = {
-
     getAll() {
       return templates.map(item => ({ ...item }));
     },
@@ -1544,5 +1507,4 @@ ${scriptTag}
     API.count(),
     "templates"
   );
-
 })();
