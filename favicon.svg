@@ -13,10 +13,6 @@
       <stop offset="100%" stop-color="#C9D8FF"/>
     </linearGradient>
   </defs>
-
-  <!-- Background -->
-  <rect width="96" height="96" rx="90" fill="#020611"/>
-
   <!-- Geometric Frame -->
   <path d="M256 35
            L455 150

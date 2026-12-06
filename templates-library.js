@@ -4,78 +4,10 @@
   const STORAGE_KEY = "fordev_templates_clean_v1";
 
   // ==========================================
-  // 1. صور القوالب
-  // يمكنك تغيير أي رابط بصورة أخرى
-  // ==========================================
-
-  const IMAGES = {
-    portfolio: [
-      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    shop: [
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    business: [
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    restaurant: [
-      "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=1000&auto=format&fit=crop&q=90",
-      "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    education: [
-      "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    agency: [
-      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    blog: [
-      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    medical: [
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    realestate: [
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900&auto=format&fit=crop&q=85"
-    ],
-
-    landing: [
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&auto=format&fit=crop&q=85"
-    ]
-  };
-
-  // ==========================================
-  // 2. بيانات المواقع العشرة
+  // 1. بيانات المواقع العشرة
   // ==========================================
 
   const SITE_DATA = [
-
     {
       id: "portfolio-full",
       title: "موقع بورتفوليو شخصي احترافي",
@@ -90,7 +22,6 @@
       aboutTitle: "أهلاً بك في معرض أعمالي",
       aboutText: "أؤمن أن التصميم الجيد ليس مجرد ألوان جميلة، بل تجربة متكاملة تساعد المستخدم على الوصول إلى هدفه بسهولة.",
       accent: "#38bdf8",
-      images: IMAGES.portfolio,
       cards: [
         ["تصميم واجهات", "واجهات عصرية ومتجاوبة مع جميع الأجهزة.", "01"],
         ["تطوير المواقع", "تحويل التصاميم إلى مواقع سريعة وعملية.", "02"],
@@ -111,9 +42,8 @@
       sectionTitle: "منتجات مختارة",
       sectionDesc: "اكتشف مجموعتنا المميزة لهذا الموسم.",
       aboutTitle: "تجربة تسوق مختلفة",
-      aboutText: "متجر تجريبي قابل للتخصيص، يمكنك تغيير المنتجات والأسعار والصور وربطه لاحقاً بنظام دفع حقيقي.",
+      aboutText: "متجر تجريبي قابل للتخصيص، يمكنك تغيير المنتجات والأسعار وربطه لاحقاً بنظام دفع حقيقي.",
       accent: "#a78bfa",
-      images: IMAGES.shop,
       cards: [
         ["حذاء رياضي", "تصميم مريح ومناسب للاستخدام اليومي.", "39$"],
         ["ساعة أنيقة", "ساعة بتصميم بسيط وعصري.", "59$"],
@@ -136,7 +66,6 @@
       aboutTitle: "شريكك في النجاح",
       aboutText: "نعمل على تقديم حلول احترافية تجمع بين التخطيط والتنفيذ والتطوير المستمر.",
       accent: "#34d399",
-      images: IMAGES.business,
       cards: [
         ["استشارات الأعمال", "نساعدك على اتخاذ قرارات أكثر وضوحاً.", "01"],
         ["إدارة المشاريع", "تنظيم مراحل العمل ومتابعة الإنجاز.", "02"],
@@ -147,7 +76,7 @@
 
     {
       id: "restaurant-full",
-      title: "موقع مطعم مع صور أطباق متحركة",
+      title: "موقع مطعم عصري",
       category: "Restaurant",
       brand: "TASTE HOUSE",
       badge: "نكهات تستحق التجربة",
@@ -159,8 +88,6 @@
       aboutTitle: "الطعم يبدأ من التفاصيل",
       aboutText: "نختار المكونات بعناية ونقدم أطباقاً تجمع بين المذاق الرائع وطريقة التقديم الجميلة.",
       accent: "#f59e0b",
-      images: IMAGES.restaurant,
-      spinImage: true,
       cards: [
         ["طبق السلطة الطازجة", "مكونات طازجة مع صلصة خاصة.", "8$"],
         ["بيتزا إيطالية", "عجينة مخبوزة مع الجبن والمكونات الطازجة.", "12$"],
@@ -183,7 +110,6 @@
       aboutTitle: "التعلم يفتح لك آفاقاً جديدة",
       aboutText: "نوفر تجربة تعليمية منظمة تساعد المتعلمين على اكتساب المعرفة والتقدم خطوة بخطوة.",
       accent: "#60a5fa",
-      images: IMAGES.education,
       cards: [
         ["تطوير الويب", "تعلم HTML وCSS وJavaScript.", "12 درساً"],
         ["البرمجة", "ابدأ بتعلم أساسيات البرمجة والتفكير المنطقي.", "18 درساً"],
@@ -206,7 +132,6 @@
       aboutTitle: "نؤمن بقوة الأفكار",
       aboutText: "نجمع بين الإبداع والتقنية لنقدم حلولاً بصرية ورقمية تترك انطباعاً واضحاً.",
       accent: "#f472b6",
-      images: IMAGES.agency,
       cards: [
         ["الهوية البصرية", "تصميم هوية تعكس شخصية علامتك التجارية.", "01"],
         ["تصميم المواقع", "تجارب رقمية جميلة وسهلة الاستخدام.", "02"],
@@ -229,7 +154,6 @@
       aboutTitle: "الكلمة تصنع فرقاً",
       aboutText: "مساحة لمشاركة المعرفة والأفكار والتجارب بطريقة واضحة وممتعة.",
       accent: "#fb923c",
-      images: IMAGES.blog,
       cards: [
         ["كيف تبدأ في البرمجة؟", "خطوات عملية تساعدك على دخول عالم البرمجة.", "5 دقائق"],
         ["قوة التصميم البسيط", "لماذا تنجح التصاميم الواضحة والبسيطة؟", "4 دقائق"],
@@ -252,7 +176,6 @@
       aboutTitle: "رعاية واهتمام",
       aboutText: "نقدم نموذجاً تعريفياً لعيادة طبية يمكن تخصيصه وإضافة بيانات الأطباء ومواعيد العمل إليه.",
       accent: "#2dd4bf",
-      images: IMAGES.medical,
       cards: [
         ["الطب العام", "متابعة الحالة الصحية والفحوصات الأولية.", "01"],
         ["الاستشارات", "معلومات وإرشادات صحية من المختصين.", "02"],
@@ -275,7 +198,6 @@
       aboutTitle: "مساحتك تبدأ من هنا",
       aboutText: "واجهة عقارية أنيقة لعرض المنازل والشقق والمشاريع، مع إمكانية ربطها لاحقاً بقاعدة بيانات.",
       accent: "#c4a574",
-      images: IMAGES.realestate,
       cards: [
         ["فيلا عصرية", "تصميم واسع مع حديقة ومساحات مضيئة.", "250,000$"],
         ["شقة فاخرة", "شقة بتصميم حديث وإطلالة جميلة.", "120,000$"],
@@ -298,7 +220,6 @@
       aboutTitle: "فكرتك تستحق الظهور",
       aboutText: "قالب تسويقي قابل للتعديل لعرض التطبيقات والخدمات والمنتجات والمشاريع الجديدة.",
       accent: "#818cf8",
-      images: IMAGES.landing,
       cards: [
         ["تصميم مميز", "واجهة جذابة تركز على رسالتك الأساسية.", "01"],
         ["سرعة وأداء", "بنية خفيفة وتجربة تصفح سلسة.", "02"],
@@ -306,23 +227,16 @@
       ],
       stats: [["3x", "وضوح أكبر"], ["100%", "تصميم متجاوب"], ["24/7", "متاح"]]
     }
-
   ];
 
   // ==========================================
-  // 3. إنشاء HTML لكل موقع
+  // 2. إنشاء HTML لكل موقع (بدون صور)
   // ==========================================
 
   function buildSite(data) {
     const cardsHTML = data.cards.map((card, index) => `
       <article class="feature-card reveal" style="--delay:${index * 100}ms">
-        <div class="card-image-wrap">
-          <img
-            src="${data.images[index]}"
-            alt="${card[0]}"
-            loading="lazy"
-            class="card-image"
-          >
+        <div class="card-top">
           <span class="card-number">${String(index + 1).padStart(2, "0")}</span>
         </div>
         <div class="card-content">
@@ -347,12 +261,10 @@
 (function () {
   "use strict";
 
-  const root = document.documentElement;
   const progress = document.querySelector(".scroll-progress");
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".nav-links");
 
-  // القائمة المتنقلة
   if (menuButton && nav) {
     menuButton.addEventListener("click", function () {
       nav.classList.toggle("nav-open");
@@ -367,7 +279,6 @@
     });
   }
 
-  // شريط تقدم التمرير
   function updateProgress() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const amount = scrollable > 0 ? window.scrollY / scrollable : 0;
@@ -379,7 +290,6 @@
   window.addEventListener("scroll", updateProgress, { passive: true });
   updateProgress();
 
-  // ظهور العناصر أثناء التمرير
   const revealItems = document.querySelectorAll(".reveal");
 
   if ("IntersectionObserver" in window) {
@@ -404,38 +314,6 @@
     });
   }
 
-  // دوران صورة الطبق أو الصورة الرئيسية مع التمرير
-  const spinImage = document.querySelector(".spin-on-scroll");
-
-  function updateSpin() {
-    if (!spinImage) return;
-
-    const rect = spinImage.getBoundingClientRect();
-    const center = window.innerHeight * 0.55;
-    const distance = (rect.top + rect.height / 2) - center;
-    const rotation = Math.max(-18, Math.min(18, -distance * 0.035));
-
-    spinImage.style.transform =
-      "rotate(" + rotation + "deg) scale(" +
-      (1 + Math.max(0, 0.04 - Math.abs(distance) * 0.00004)) + ")";
-  }
-
-  window.addEventListener("scroll", updateSpin, { passive: true });
-  updateSpin();
-
-  // تأثير حركة خفيفة للصورة الرئيسية
-  const heroImage = document.querySelector(".hero-image");
-
-  function updateParallax() {
-    if (!heroImage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const y = Math.min(window.scrollY * 0.08, 45);
-    heroImage.style.setProperty("--parallax-y", y + "px");
-  }
-
-  window.addEventListener("scroll", updateParallax, { passive: true });
-
-  // تأثير إضاءة البطاقات
   document.querySelectorAll(".feature-card").forEach(function (card) {
     card.addEventListener("pointermove", function (event) {
       const rect = card.getBoundingClientRect();
@@ -446,7 +324,6 @@
     });
   });
 
-  // نموذج تجريبي
   const form = document.querySelector(".contact-form");
   if (form) {
     form.addEventListener("submit", function (event) {
@@ -456,10 +333,8 @@
     });
   }
 
-  // السنة الحالية
   const year = document.querySelector(".current-year");
   if (year) year.textContent = new Date().getFullYear();
-
 })();
 `;
 
@@ -473,10 +348,6 @@
 <meta name="theme-color" content="#0b1020">
 <meta name="description" content="${data.description}">
 <title>${data.brand} | ${data.title}</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -503,7 +374,7 @@ html {
 }
 
 body {
-  font-family: "Cairo", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.8;
@@ -517,11 +388,6 @@ a {
 
 button, input, textarea {
   font: inherit;
-}
-
-img {
-  display: block;
-  max-width: 100%;
 }
 
 .container {
@@ -616,12 +482,12 @@ img {
 
 .hero {
   position: relative;
-  min-height: 690px;
+  min-height: 540px;
   display: grid;
-  grid-template-columns: 1.05fr .95fr;
+  grid-template-columns: 1.15fr .85fr;
   align-items: center;
-  gap: 65px;
-  padding-block: 90px;
+  gap: 48px;
+  padding-block: 85px;
 }
 
 .hero::before {
@@ -631,7 +497,7 @@ img {
   height: 420px;
   border-radius: 50%;
   background: var(--accent);
-  opacity: .10;
+  opacity: .12;
   filter: blur(110px);
   top: 10%;
   right: -180px;
@@ -665,15 +531,11 @@ img {
   line-height: 1.35;
   font-weight: 900;
   letter-spacing: -2px;
-  max-width: 680px;
-}
-
-.hero h1 span {
-  color: var(--accent);
+  max-width: 720px;
 }
 
 .hero-description {
-  max-width: 550px;
+  max-width: 600px;
   margin-top: 22px;
   color: var(--muted);
   font-size: 17px;
@@ -701,50 +563,28 @@ img {
   background: var(--surface-2);
 }
 
-.hero-visual {
-  position: relative;
-  min-width: 0;
-}
-
-.hero-image-frame {
-  position: relative;
-  padding: 12px;
-  border-radius: 34px;
-  background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.02));
-  border: 1px solid var(--border);
-  transform: translateY(var(--parallax-y, 0px));
-}
-
-.hero-image {
-  width: 100%;
-  height: 440px;
-  object-fit: cover;
-  border-radius: 25px;
-  box-shadow: 0 30px 80px rgba(0,0,0,.35);
-  transition: transform .18s ease-out;
-}
-
-.floating-label {
-  position: absolute;
-  bottom: 35px;
-  right: -25px;
-  padding: 14px 20px;
+.hero-panel {
+  padding: 28px;
+  border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 15px 45px rgba(0,0,0,.3);
-  font-size: 13px;
-  color: var(--muted);
 }
 
-.floating-label strong {
+.hero-panel strong {
   display: block;
-  color: var(--text);
-  font-size: 17px;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.hero-panel p {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .section {
-  padding-block: 100px;
+  padding-block: 90px;
 }
 
 .section-heading {
@@ -806,42 +646,27 @@ img {
   opacity: 1;
 }
 
-.card-image-wrap {
-  position: relative;
-  height: 230px;
-  overflow: hidden;
-}
-
-.card-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .65s cubic-bezier(.2,.8,.2,1);
-}
-
-.feature-card:hover .card-image {
-  transform: scale(1.09);
+.card-top {
+  padding: 20px 23px 0;
+  display: flex;
+  justify-content: flex-start;
 }
 
 .card-number {
-  position: absolute;
-  top: 15px;
-  right: 15px;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgba(11,16,32,.78);
+  background: var(--surface-2);
   color: var(--accent);
   font-weight: 900;
-  backdrop-filter: blur(8px);
 }
 
 .card-content {
   position: relative;
   z-index: 1;
-  padding: 23px;
+  padding: 18px 23px 23px;
 }
 
 .card-content h3 {
@@ -903,34 +728,27 @@ img {
   font-size: 14px;
 }
 
-.about-layout {
-  display: grid;
-  grid-template-columns: .9fr 1.1fr;
-  align-items: center;
-  gap: 65px;
-}
-
-.about-image {
-  height: 390px;
-  width: 100%;
-  object-fit: cover;
-  border-radius: 28px;
+.about-box {
+  padding: 40px;
+  border-radius: var(--radius);
+  background: var(--surface);
   border: 1px solid var(--border);
+  max-width: 820px;
 }
 
-.about-content h2 {
+.about-box h2 {
   font-size: clamp(29px, 4vw, 43px);
   line-height: 1.5;
   font-weight: 900;
 }
 
-.about-content p {
+.about-box p {
   color: var(--muted);
   margin-top: 18px;
   line-height: 2.1;
 }
 
-.about-content .main-button {
+.about-box .main-button {
   margin-top: 25px;
 }
 
@@ -1038,20 +856,12 @@ img {
 
 @media (max-width: 900px) {
   .hero {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 30px;
-  }
-
-  .hero-image {
-    height: 360px;
   }
 
   .features-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .about-layout {
-    gap: 35px;
   }
 }
 
@@ -1108,9 +918,8 @@ img {
 
   .hero {
     min-height: auto;
-    grid-template-columns: 1fr;
     padding-block: 65px;
-    gap: 42px;
+    gap: 28px;
   }
 
   .hero h1 {
@@ -1121,15 +930,6 @@ img {
     font-size: 15px;
   }
 
-  .hero-image {
-    height: 310px;
-  }
-
-  .floating-label {
-    right: 10px;
-    bottom: 15px;
-  }
-
   .section {
     padding-block: 70px;
   }
@@ -1137,10 +937,6 @@ img {
   .features-grid {
     grid-template-columns: 1fr;
     gap: 18px;
-  }
-
-  .card-image-wrap {
-    height: 220px;
   }
 
   .stats-grid {
@@ -1155,13 +951,8 @@ img {
     font-size: 12px;
   }
 
-  .about-layout {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-
-  .about-image {
-    height: 280px;
+  .about-box {
+    padding: 26px 20px;
   }
 
   .contact-box {
@@ -1232,19 +1023,9 @@ img {
       </div>
     </div>
 
-    <div class="hero-visual reveal">
-      <div class="hero-image-frame">
-        <img
-          class="hero-image ${data.spinImage ? "spin-on-scroll" : ""}"
-          src="${data.images[0]}"
-          alt="${data.title}"
-          fetchpriority="high"
-        >
-      </div>
-      <div class="floating-label">
-        <strong>${data.brand}</strong>
-        ${data.badge}
-      </div>
+    <div class="hero-panel reveal">
+      <strong>${data.brand}</strong>
+      <p>${data.category} — قالب جاهز للتخصيص والتطوير السريع.</p>
     </div>
   </section>
 
@@ -1267,22 +1048,11 @@ img {
   </section>
 
   <section class="section container" id="about">
-    <div class="about-layout">
-      <div class="reveal">
-        <img
-          class="about-image"
-          src="${data.images[1]}"
-          alt="${data.aboutTitle}"
-          loading="lazy"
-        >
-      </div>
-
-      <div class="about-content reveal">
-        <div class="eyebrow">قصتنا</div>
-        <h2>${data.aboutTitle}</h2>
-        <p>${data.aboutText}</p>
-        <a href="#contact" class="main-button">تواصل معنا ←</a>
-      </div>
+    <div class="about-box reveal">
+      <div class="eyebrow">قصتنا</div>
+      <h2>${data.aboutTitle}</h2>
+      <p>${data.aboutText}</p>
+      <a href="#contact" class="main-button">تواصل معنا ←</a>
     </div>
   </section>
 
@@ -1314,7 +1084,7 @@ ${scriptTag}
   }
 
   // ==========================================
-  // 4. تحويل البيانات إلى قوالب ForDev
+  // 3. تحويل البيانات إلى قوالب ForDev
   // ==========================================
 
   const INITIAL_TEMPLATES = SITE_DATA.map(site => ({
@@ -1330,7 +1100,6 @@ ${scriptTag}
       "HTML",
       "CSS",
       "JavaScript",
-      "صور",
       "حركات",
       "انيميشن",
       "responsive",
@@ -1344,7 +1113,7 @@ ${scriptTag}
   }));
 
   // ==========================================
-  // 5. التخزين المحلي والترطيب
+  // 4. التخزين المحلي والترطيب
   // ==========================================
 
   function readStorage() {
@@ -1400,7 +1169,6 @@ ${scriptTag}
       return saved ? hydrateTemplate(saved) : { ...base };
     });
 
-    // الاحتفاظ بالقوالب الإضافية التي أنشأها المستخدم
     savedTemplates.forEach(saved => {
       const exists = templates.some(item => item.id === saved.id);
       if (!exists) templates.push(saved);
@@ -1408,11 +1176,10 @@ ${scriptTag}
   }
 
   // ==========================================
-  // 6. واجهة المكتبة العامة
+  // 5. واجهة المكتبة العامة
   // ==========================================
 
   const API = {
-
     getAll() {
       return templates.map(item => ({ ...item }));
     },
@@ -1504,7 +1271,6 @@ ${scriptTag}
 
   window.ForDevTemplatesLibrary = API;
 
-  // حفظ القوالب الأساسية عند أول تشغيل
   if (!savedTemplates.length) {
     persist(templates);
   }
@@ -1514,5 +1280,4 @@ ${scriptTag}
     API.count(),
     "templates"
   );
-
 })();
